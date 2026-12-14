@@ -124,13 +124,18 @@ conn = RunService.Heartbeat:Connect(function()
 	local st = humanoid:GetState()
 	local vel = hrp.AssemblyLinearVelocity
 	local hSpeed = Vector3.new(vel.X, 0, vel.Z).Magnitude
+	local localPlr = Players:GetPlayerFromCharacter(character)
+	local isVoxelClimbing = localPlr and (localPlr:GetAttribute("IsVoxelClimbing") == true)
 
-	if st == Enum.HumanoidStateType.Climbing then
-		local climbSpeed = math.clamp(math.abs(vel.Y) / 10, 0.15, 1.8)
-		if math.abs(vel.Y) < 0.5 then
-			climbSpeed = 0.05
+	if isVoxelClimbing or st == Enum.HumanoidStateType.Climbing then
+		local climbVy = if isVoxelClimbing and localPlr
+			then ((localPlr:GetAttribute("VoxelClimbVelY") :: number?) or 0)
+			else vel.Y
+		local climbSpeed = math.clamp(math.abs(climbVy) / 8.5, 0.04, 1.4)
+		if math.abs(climbVy) < 0.4 then
+			climbSpeed = 0.02
 		end
-		switchLoopTrack("Climb", 0.12, climbSpeed)
+		switchLoopTrack("Climb", 0.10, climbSpeed)
 	elseif st == Enum.HumanoidStateType.Freefall or st == Enum.HumanoidStateType.FallingDown or (st == Enum.HumanoidStateType.Jumping and vel.Y < -2) then
 		wasAirborne = true
 		switchLoopTrack("Fall", 0.18, 1.0)

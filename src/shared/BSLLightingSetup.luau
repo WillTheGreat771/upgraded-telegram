@@ -11,16 +11,16 @@ local BSLLightingSetup = {}
 BSLLightingSetup.CONSTANTS = {
 	SUN_PATH_ROTATION = -40.0,
 	SHADOW_SOFTNESS = 0.25,
-	ENV_DIFFUSE_SCALE = 0.85,
-	ENV_SPECULAR_SCALE = 0.55,
+	ENV_DIFFUSE_SCALE = 0.80,
+	ENV_SPECULAR_SCALE = 0.30,
 
 	-- BSL v10.1.9 Warm Sun vs Cool Blue Shadow Contrast
 	CLOCK_TIME = 16.2,
-	BRIGHTNESS = 2.15,
-	EXPOSURE_COMP = -0.10,
-	COLOR_SHIFT_TOP = Color3.fromRGB(255, 232, 200),
+	BRIGHTNESS = 1.95,
+	EXPOSURE_COMP = -0.20,
+	COLOR_SHIFT_TOP = Color3.fromRGB(255, 230, 198),
 	COLOR_SHIFT_BOTTOM = Color3.fromRGB(115, 132, 172),
-	OUTDOOR_AMBIENT = Color3.fromRGB(110, 128, 165),
+	OUTDOOR_AMBIENT = Color3.fromRGB(112, 130, 168),
 	AMBIENT = Color3.fromRGB(70, 82, 110),
 
 	-- Distance-only Atmospheric Mist
@@ -31,10 +31,10 @@ BSLLightingSetup.CONSTANTS = {
 	ATMO_COLOR = Color3.fromRGB(215, 228, 248),
 	ATMO_DECAY = Color3.fromRGB(165, 180, 205),
 
-	-- Restrained Bloom (sunlit snow stays unclipped; only emissive glows bloom)
-	BLOOM_INTENSITY = 0.22,
+	-- Restrained Bloom (sunlit snow & held swords never bloom; only true emissives glow)
+	BLOOM_INTENSITY = 0.18,
 	BLOOM_SIZE = 20,
-	BLOOM_THRESHOLD = 1.80,
+	BLOOM_THRESHOLD = 1.90,
 
 	-- Subtle SunRays & ColorGrading
 	SUN_RAYS_INTENSITY = 0.08,

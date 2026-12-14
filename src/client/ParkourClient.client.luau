@@ -472,7 +472,7 @@ UserInputService.JumpRequest:Connect(function()
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	local hrp = char and (char:FindFirstChild("HumanoidRootPart") :: BasePart?)
 	if not char or not hum or not hrp or hum.Health <= 0 then return end
-	if hum:GetState() == Enum.HumanoidStateType.Climbing then return end
+	if hum:GetState() == Enum.HumanoidStateType.Climbing or player:GetAttribute("IsVoxelClimbing") == true then return end
 
 	local now = os.clock()
 	jumpBufferUntil = now + 0.18
@@ -697,7 +697,7 @@ RunService.RenderStepped:Connect(function(dt: number)
 				performAssistedJump(hum, hrp, char, now)
 				vy = hrp.AssemblyLinearVelocity.Y
 			end
-		elseif st.jumpAssist and hum:GetState() ~= Enum.HumanoidStateType.Climbing and hum.MoveDirection.Magnitude > 0.05 then
+		elseif st.jumpAssist and hum:GetState() ~= Enum.HumanoidStateType.Climbing and player:GetAttribute("IsVoxelClimbing") ~= true and hum.MoveDirection.Magnitude > 0.05 then
 			-- Subtle dynamic air-control responsiveness so tricky ledges feel easier without losing crisp feel
 			local targetXZ = hum.MoveDirection * hum.WalkSpeed
 			local curXZ = Vector3.new(curVel.X, 0, curVel.Z)
@@ -726,24 +726,7 @@ RunService.RenderStepped:Connect(function(dt: number)
 			end
 		end
 
-		-- Natural Tucked Ladder Alignment & Procedural Limb Motion
-		local isClimbing = (hum:GetState() == Enum.HumanoidStateType.Climbing)
-		if isClimbing and laddersFolder then
-			local ladHit = workspace:Raycast(pos, camCF.LookVector * 4.0, ladderParams)
-				or workspace:Raycast(pos, hrp.CFrame.LookVector * 4.0, ladderParams)
-			if ladHit and ladHit.Instance then
-				local nx = (ladHit.Instance:GetAttribute("WallNormalX") :: number?) or 0
-				local nz = (ladHit.Instance:GetAttribute("WallNormalZ") :: number?) or 0
-				if nx ~= 0 or nz ~= 0 then
-					local lPos = ladHit.Instance.Position
-					local targetXZ = Vector3.new(lPos.X + nx * 1.65, pos.Y, lPos.Z + nz * 1.65)
-					local deltaXZ = Vector3.new(targetXZ.X - pos.X, 0, targetXZ.Z - pos.Z)
-					if deltaXZ.Magnitude > 0.08 and deltaXZ.Magnitude < 3.5 then
-						hrp.CFrame = hrp.CFrame + deltaXZ * math.min(1, dt * 10)
-					end
-				end
-			end
-		end
+		-- Ladder climbing is handled deterministically by LadderController.client.luau (VoxelLadder)
 
 		-- Wrong-Way Detection (only when grounded significantly below current stage checkpoint or fallen way behind peak)
 		local cpPos = cpByStage[curStage] and cpByStage[curStage].pos or Vector3.new(0, 45.5, 0)

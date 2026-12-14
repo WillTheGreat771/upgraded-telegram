@@ -1,0 +1,1520 @@
+[
+  {
+    "id": "VoxelLadder_1",
+    "facing": "west",
+    "heightBlocks": 1,
+    "pos": [
+      -80.675,
+      344.75,
+      -54.25
+    ],
+    "size": [
+      0.35,
+      3.5,
+      3.5
+    ],
+    "normal": [
+      -1.0,
+      0.0,
+      0.0
+    ],
+    "bottomY": 343.0,
+    "topY": 346.5
+  },
+  {
+    "id": "VoxelLadder_2",
+    "facing": "west",
+    "heightBlocks": 1,
+    "pos": [
+      -80.675,
+      341.25,
+      -50.75
+    ],
+    "size": [
+      0.35,
+      3.5,
+      3.5
+    ],
+    "normal": [
+      -1.0,
+      0.0,
+      0.0
+    ],
+    "bottomY": 339.5,
+    "topY": 343.0
+  },
+  {
+    "id": "VoxelLadder_3",
+    "facing": "west",
+    "heightBlocks": 1,
+    "pos": [
+      -80.675,
+      341.25,
+      -43.75
+    ],
+    "size": [
+      0.35,
+      3.5,
+      3.5
+    ],
+    "normal": [
+      -1.0,
+      0.0,
+      0.0
+    ],
+    "bottomY": 339.5,
+    "topY": 343.0
+  },
+  {
+    "id": "VoxelLadder_4",
+    "facing": "west",
+    "heightBlocks": 1,
+    "pos": [
+      -80.675,
+      341.25,
+      -40.25
+    ],
+    "size": [
+      0.35,
+      3.5,
+      3.5
+    ],
+    "normal": [
+      -1.0,
+      0.0,
+      0.0
+    ],
+    "bottomY": 339.5,
+    "topY": 343.0
+  },
+  {
+    "id": "VoxelLadder_5",
+    "facing": "north",
+    "heightBlocks": 7,
+    "pos": [
+      -82.25,
+      264.25,
+      -14.175
+    ],
+    "size": [
+      3.5,
+      24.5,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      -1.0
+    ],
+    "bottomY": 252.0,
+    "topY": 276.5
+  },
+  {
+    "id": "VoxelLadder_6",
+    "facing": "south",
+    "heightBlocks": 1,
+    "pos": [
+      -78.75,
+      341.25,
+      -38.325
+    ],
+    "size": [
+      3.5,
+      3.5,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "bottomY": 339.5,
+    "topY": 343.0
+  },
+  {
+    "id": "VoxelLadder_7",
+    "facing": "north",
+    "heightBlocks": 7,
+    "pos": [
+      -78.75,
+      264.25,
+      -14.175
+    ],
+    "size": [
+      3.5,
+      24.5,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      -1.0
+    ],
+    "bottomY": 252.0,
+    "topY": 276.5
+  },
+  {
+    "id": "VoxelLadder_8",
+    "facing": "north",
+    "heightBlocks": 6,
+    "pos": [
+      -78.75,
+      329.0,
+      -14.175
+    ],
+    "size": [
+      3.5,
+      21.0,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      -1.0
+    ],
+    "bottomY": 318.5,
+    "topY": 339.5
+  },
+  {
+    "id": "VoxelLadder_9",
+    "facing": "north",
+    "heightBlocks": 4,
+    "pos": [
+      -78.75,
+      392.0,
+      -14.175
+    ],
+    "size": [
+      3.5,
+      14.0,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      -1.0
+    ],
+    "bottomY": 385.0,
+    "topY": 399.0
+  },
+  {
+    "id": "VoxelLadder_10",
+    "facing": "west",
+    "heightBlocks": 1,
+    "pos": [
+      -77.175,
+      467.25,
+      26.25
+    ],
+    "size": [
+      0.35,
+      3.5,
+      3.5
+    ],
+    "normal": [
+      -1.0,
+      0.0,
+      0.0
+    ],
+    "bottomY": 465.5,
+    "topY": 469.0
+  },
+  {
+    "id": "VoxelLadder_11",
+    "facing": "west",
+    "heightBlocks": 1,
+    "pos": [
+      -77.175,
+      201.25,
+      29.75
+    ],
+    "size": [
+      0.35,
+      3.5,
+      3.5
+    ],
+    "normal": [
+      -1.0,
+      0.0,
+      0.0
+    ],
+    "bottomY": 199.5,
+    "topY": 203.0
+  },
+  {
+    "id": "VoxelLadder_12",
+    "facing": "south",
+    "heightBlocks": 1,
+    "pos": [
+      -75.25,
+      337.75,
+      -38.325
+    ],
+    "size": [
+      3.5,
+      3.5,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "bottomY": 336.0,
+    "topY": 339.5
+  },
+  {
+    "id": "VoxelLadder_13",
+    "facing": "north",
+    "heightBlocks": 5,
+    "pos": [
+      -75.25,
+      68.25,
+      -14.175
+    ],
+    "size": [
+      3.5,
+      17.5,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      -1.0
+    ],
+    "bottomY": 59.5,
+    "topY": 77.0
+  },
+  {
+    "id": "VoxelLadder_14",
+    "facing": "north",
+    "heightBlocks": 6,
+    "pos": [
+      -75.25,
+      133.0,
+      -14.175
+    ],
+    "size": [
+      3.5,
+      21.0,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      -1.0
+    ],
+    "bottomY": 122.5,
+    "topY": 143.5
+  },
+  {
+    "id": "VoxelLadder_15",
+    "facing": "north",
+    "heightBlocks": 5,
+    "pos": [
+      -75.25,
+      197.75,
+      -14.175
+    ],
+    "size": [
+      3.5,
+      17.5,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      -1.0
+    ],
+    "bottomY": 189.0,
+    "topY": 206.5
+  },
+  {
+    "id": "VoxelLadder_16",
+    "facing": "north",
+    "heightBlocks": 6,
+    "pos": [
+      -75.25,
+      329.0,
+      -14.175
+    ],
+    "size": [
+      3.5,
+      21.0,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      -1.0
+    ],
+    "bottomY": 318.5,
+    "topY": 339.5
+  },
+  {
+    "id": "VoxelLadder_17",
+    "facing": "north",
+    "heightBlocks": 4,
+    "pos": [
+      -75.25,
+      392.0,
+      -14.175
+    ],
+    "size": [
+      3.5,
+      14.0,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      -1.0
+    ],
+    "bottomY": 385.0,
+    "topY": 399.0
+  },
+  {
+    "id": "VoxelLadder_18",
+    "facing": "north",
+    "heightBlocks": 5,
+    "pos": [
+      -75.25,
+      456.75,
+      -14.175
+    ],
+    "size": [
+      3.5,
+      17.5,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      -1.0
+    ],
+    "bottomY": 448.0,
+    "topY": 465.5
+  },
+  {
+    "id": "VoxelLadder_19",
+    "facing": "north",
+    "heightBlocks": 1,
+    "pos": [
+      -75.25,
+      470.75,
+      24.325
+    ],
+    "size": [
+      3.5,
+      3.5,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      -1.0
+    ],
+    "bottomY": 469.0,
+    "topY": 472.5
+  },
+  {
+    "id": "VoxelLadder_20",
+    "facing": "north",
+    "heightBlocks": 1,
+    "pos": [
+      -75.25,
+      197.75,
+      27.825
+    ],
+    "size": [
+      3.5,
+      3.5,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      -1.0
+    ],
+    "bottomY": 196.0,
+    "topY": 199.5
+  },
+  {
+    "id": "VoxelLadder_21",
+    "facing": "south",
+    "heightBlocks": 1,
+    "pos": [
+      -75.25,
+      463.75,
+      28.175
+    ],
+    "size": [
+      3.5,
+      3.5,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "bottomY": 462.0,
+    "topY": 465.5
+  },
+  {
+    "id": "VoxelLadder_22",
+    "facing": "south",
+    "heightBlocks": 1,
+    "pos": [
+      -75.25,
+      477.75,
+      28.175
+    ],
+    "size": [
+      3.5,
+      3.5,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "bottomY": 476.0,
+    "topY": 479.5
+  },
+  {
+    "id": "VoxelLadder_23",
+    "facing": "south",
+    "heightBlocks": 1,
+    "pos": [
+      -75.25,
+      204.75,
+      31.675
+    ],
+    "size": [
+      3.5,
+      3.5,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "bottomY": 203.0,
+    "topY": 206.5
+  },
+  {
+    "id": "VoxelLadder_24",
+    "facing": "north",
+    "heightBlocks": 5,
+    "pos": [
+      -71.75,
+      68.25,
+      -14.175
+    ],
+    "size": [
+      3.5,
+      17.5,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      -1.0
+    ],
+    "bottomY": 59.5,
+    "topY": 77.0
+  },
+  {
+    "id": "VoxelLadder_25",
+    "facing": "north",
+    "heightBlocks": 6,
+    "pos": [
+      -71.75,
+      133.0,
+      -14.175
+    ],
+    "size": [
+      3.5,
+      21.0,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      -1.0
+    ],
+    "bottomY": 122.5,
+    "topY": 143.5
+  },
+  {
+    "id": "VoxelLadder_26",
+    "facing": "north",
+    "heightBlocks": 5,
+    "pos": [
+      -71.75,
+      197.75,
+      -14.175
+    ],
+    "size": [
+      3.5,
+      17.5,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      -1.0
+    ],
+    "bottomY": 189.0,
+    "topY": 206.5
+  },
+  {
+    "id": "VoxelLadder_27",
+    "facing": "north",
+    "heightBlocks": 5,
+    "pos": [
+      -71.75,
+      456.75,
+      -14.175
+    ],
+    "size": [
+      3.5,
+      17.5,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      -1.0
+    ],
+    "bottomY": 448.0,
+    "topY": 465.5
+  },
+  {
+    "id": "VoxelLadder_28",
+    "facing": "east",
+    "heightBlocks": 1,
+    "pos": [
+      -73.325,
+      474.25,
+      26.25
+    ],
+    "size": [
+      0.35,
+      3.5,
+      3.5
+    ],
+    "normal": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "bottomY": 472.5,
+    "topY": 476.0
+  },
+  {
+    "id": "VoxelLadder_29",
+    "facing": "east",
+    "heightBlocks": 1,
+    "pos": [
+      -73.325,
+      194.25,
+      29.75
+    ],
+    "size": [
+      0.35,
+      3.5,
+      3.5
+    ],
+    "normal": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "bottomY": 192.5,
+    "topY": 196.0
+  },
+  {
+    "id": "VoxelLadder_30",
+    "facing": "east",
+    "heightBlocks": 1,
+    "pos": [
+      -73.325,
+      208.25,
+      29.75
+    ],
+    "size": [
+      0.35,
+      3.5,
+      3.5
+    ],
+    "normal": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "bottomY": 206.5,
+    "topY": 210.0
+  },
+  {
+    "id": "VoxelLadder_31",
+    "facing": "west",
+    "heightBlocks": 1,
+    "pos": [
+      -66.675,
+      75.25,
+      -43.75
+    ],
+    "size": [
+      0.35,
+      3.5,
+      3.5
+    ],
+    "normal": [
+      -1.0,
+      0.0,
+      0.0
+    ],
+    "bottomY": 73.5,
+    "topY": 77.0
+  },
+  {
+    "id": "VoxelLadder_32",
+    "facing": "east",
+    "heightBlocks": 1,
+    "pos": [
+      -69.825,
+      215.25,
+      1.75
+    ],
+    "size": [
+      0.35,
+      3.5,
+      3.5
+    ],
+    "normal": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "bottomY": 213.5,
+    "topY": 217.0
+  },
+  {
+    "id": "VoxelLadder_33",
+    "facing": "south",
+    "heightBlocks": 1,
+    "pos": [
+      -64.75,
+      201.25,
+      -41.825
+    ],
+    "size": [
+      3.5,
+      3.5,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "bottomY": 199.5,
+    "topY": 203.0
+  },
+  {
+    "id": "VoxelLadder_34",
+    "facing": "east",
+    "heightBlocks": 1,
+    "pos": [
+      -62.825,
+      204.75,
+      -43.75
+    ],
+    "size": [
+      0.35,
+      3.5,
+      3.5
+    ],
+    "normal": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "bottomY": 203.0,
+    "topY": 206.5
+  },
+  {
+    "id": "VoxelLadder_35",
+    "facing": "west",
+    "heightBlocks": 1,
+    "pos": [
+      -52.675,
+      470.75,
+      -82.25
+    ],
+    "size": [
+      0.35,
+      3.5,
+      3.5
+    ],
+    "normal": [
+      -1.0,
+      0.0,
+      0.0
+    ],
+    "bottomY": 469.0,
+    "topY": 472.5
+  },
+  {
+    "id": "VoxelLadder_36",
+    "facing": "south",
+    "heightBlocks": 1,
+    "pos": [
+      -40.25,
+      218.75,
+      -73.325
+    ],
+    "size": [
+      3.5,
+      3.5,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "bottomY": 217.0,
+    "topY": 220.5
+  },
+  {
+    "id": "VoxelLadder_37",
+    "facing": "west",
+    "heightBlocks": 1,
+    "pos": [
+      -28.175,
+      400.75,
+      75.25
+    ],
+    "size": [
+      0.35,
+      3.5,
+      3.5
+    ],
+    "normal": [
+      -1.0,
+      0.0,
+      0.0
+    ],
+    "bottomY": 399.0,
+    "topY": 402.5
+  },
+  {
+    "id": "VoxelLadder_38",
+    "facing": "north",
+    "heightBlocks": 1,
+    "pos": [
+      -26.25,
+      397.25,
+      73.325
+    ],
+    "size": [
+      3.5,
+      3.5,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      -1.0
+    ],
+    "bottomY": 395.5,
+    "topY": 399.0
+  },
+  {
+    "id": "VoxelLadder_39",
+    "facing": "east",
+    "heightBlocks": 1,
+    "pos": [
+      -24.325,
+      393.75,
+      75.25
+    ],
+    "size": [
+      0.35,
+      3.5,
+      3.5
+    ],
+    "normal": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "bottomY": 392.0,
+    "topY": 395.5
+  },
+  {
+    "id": "VoxelLadder_40",
+    "facing": "east",
+    "heightBlocks": 1,
+    "pos": [
+      -17.325,
+      449.75,
+      85.75
+    ],
+    "size": [
+      0.35,
+      3.5,
+      3.5
+    ],
+    "normal": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "bottomY": 448.0,
+    "topY": 451.5
+  },
+  {
+    "id": "VoxelLadder_41",
+    "facing": "north",
+    "heightBlocks": 1,
+    "pos": [
+      8.75,
+      418.25,
+      -94.675
+    ],
+    "size": [
+      3.5,
+      3.5,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      -1.0
+    ],
+    "bottomY": 416.5,
+    "topY": 420.0
+  },
+  {
+    "id": "VoxelLadder_42",
+    "facing": "north",
+    "heightBlocks": 1,
+    "pos": [
+      8.75,
+      442.75,
+      76.825
+    ],
+    "size": [
+      3.5,
+      3.5,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      -1.0
+    ],
+    "bottomY": 441.0,
+    "topY": 444.5
+  },
+  {
+    "id": "VoxelLadder_43",
+    "facing": "east",
+    "heightBlocks": 1,
+    "pos": [
+      10.675,
+      421.75,
+      -92.75
+    ],
+    "size": [
+      0.35,
+      3.5,
+      3.5
+    ],
+    "normal": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "bottomY": 420.0,
+    "topY": 423.5
+  },
+  {
+    "id": "VoxelLadder_44",
+    "facing": "west",
+    "heightBlocks": 1,
+    "pos": [
+      24.325,
+      421.75,
+      -92.75
+    ],
+    "size": [
+      0.35,
+      3.5,
+      3.5
+    ],
+    "normal": [
+      -1.0,
+      0.0,
+      0.0
+    ],
+    "bottomY": 420.0,
+    "topY": 423.5
+  },
+  {
+    "id": "VoxelLadder_45",
+    "facing": "north",
+    "heightBlocks": 1,
+    "pos": [
+      26.25,
+      425.25,
+      -77.175
+    ],
+    "size": [
+      3.5,
+      3.5,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      -1.0
+    ],
+    "bottomY": 423.5,
+    "topY": 427.0
+  },
+  {
+    "id": "VoxelLadder_46",
+    "facing": "west",
+    "heightBlocks": 1,
+    "pos": [
+      41.825,
+      428.75,
+      -78.75
+    ],
+    "size": [
+      0.35,
+      3.5,
+      3.5
+    ],
+    "normal": [
+      -1.0,
+      0.0,
+      0.0
+    ],
+    "bottomY": 427.0,
+    "topY": 430.5
+  },
+  {
+    "id": "VoxelLadder_47",
+    "facing": "south",
+    "heightBlocks": 1,
+    "pos": [
+      43.75,
+      432.25,
+      -76.825
+    ],
+    "size": [
+      3.5,
+      3.5,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "bottomY": 430.5,
+    "topY": 434.0
+  },
+  {
+    "id": "VoxelLadder_48",
+    "facing": "west",
+    "heightBlocks": 1,
+    "pos": [
+      45.325,
+      236.25,
+      -68.25
+    ],
+    "size": [
+      0.35,
+      3.5,
+      3.5
+    ],
+    "normal": [
+      -1.0,
+      0.0,
+      0.0
+    ],
+    "bottomY": 234.5,
+    "topY": 238.0
+  },
+  {
+    "id": "VoxelLadder_49",
+    "facing": "east",
+    "heightBlocks": 1,
+    "pos": [
+      42.175,
+      442.75,
+      47.25
+    ],
+    "size": [
+      0.35,
+      3.5,
+      3.5
+    ],
+    "normal": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "bottomY": 441.0,
+    "topY": 444.5
+  },
+  {
+    "id": "VoxelLadder_50",
+    "facing": "north",
+    "heightBlocks": 1,
+    "pos": [
+      54.25,
+      446.25,
+      41.825
+    ],
+    "size": [
+      3.5,
+      3.5,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      -1.0
+    ],
+    "bottomY": 444.5,
+    "topY": 448.0
+  },
+  {
+    "id": "VoxelLadder_51",
+    "facing": "south",
+    "heightBlocks": 1,
+    "pos": [
+      54.25,
+      442.75,
+      45.675
+    ],
+    "size": [
+      3.5,
+      3.5,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "bottomY": 441.0,
+    "topY": 444.5
+  },
+  {
+    "id": "VoxelLadder_52",
+    "facing": "west",
+    "heightBlocks": 1,
+    "pos": [
+      66.325,
+      446.25,
+      36.75
+    ],
+    "size": [
+      0.35,
+      3.5,
+      3.5
+    ],
+    "normal": [
+      -1.0,
+      0.0,
+      0.0
+    ],
+    "bottomY": 444.5,
+    "topY": 448.0
+  },
+  {
+    "id": "VoxelLadder_53",
+    "facing": "north",
+    "heightBlocks": 1,
+    "pos": [
+      68.25,
+      435.75,
+      20.825
+    ],
+    "size": [
+      3.5,
+      3.5,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      -1.0
+    ],
+    "bottomY": 434.0,
+    "topY": 437.5
+  },
+  {
+    "id": "VoxelLadder_54",
+    "facing": "south",
+    "heightBlocks": 1,
+    "pos": [
+      68.25,
+      446.25,
+      38.675
+    ],
+    "size": [
+      3.5,
+      3.5,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "bottomY": 444.5,
+    "topY": 448.0
+  },
+  {
+    "id": "VoxelLadder_55",
+    "facing": "south",
+    "heightBlocks": 6,
+    "pos": [
+      71.75,
+      101.5,
+      -3.325
+    ],
+    "size": [
+      3.5,
+      21.0,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "bottomY": 91.0,
+    "topY": 112.0
+  },
+  {
+    "id": "VoxelLadder_56",
+    "facing": "south",
+    "heightBlocks": 5,
+    "pos": [
+      71.75,
+      229.25,
+      -3.325
+    ],
+    "size": [
+      3.5,
+      17.5,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "bottomY": 220.5,
+    "topY": 238.0
+  },
+  {
+    "id": "VoxelLadder_57",
+    "facing": "south",
+    "heightBlocks": 5,
+    "pos": [
+      71.75,
+      425.25,
+      -3.325
+    ],
+    "size": [
+      3.5,
+      17.5,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "bottomY": 416.5,
+    "topY": 434.0
+  },
+  {
+    "id": "VoxelLadder_58",
+    "facing": "east",
+    "heightBlocks": 1,
+    "pos": [
+      70.175,
+      439.25,
+      22.75
+    ],
+    "size": [
+      0.35,
+      3.5,
+      3.5
+    ],
+    "normal": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "bottomY": 437.5,
+    "topY": 441.0
+  },
+  {
+    "id": "VoxelLadder_59",
+    "facing": "south",
+    "heightBlocks": 5,
+    "pos": [
+      75.25,
+      36.75,
+      -3.325
+    ],
+    "size": [
+      3.5,
+      17.5,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "bottomY": 28.0,
+    "topY": 45.5
+  },
+  {
+    "id": "VoxelLadder_60",
+    "facing": "south",
+    "heightBlocks": 6,
+    "pos": [
+      75.25,
+      101.5,
+      -3.325
+    ],
+    "size": [
+      3.5,
+      21.0,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "bottomY": 91.0,
+    "topY": 112.0
+  },
+  {
+    "id": "VoxelLadder_61",
+    "facing": "south",
+    "heightBlocks": 5,
+    "pos": [
+      75.25,
+      229.25,
+      -3.325
+    ],
+    "size": [
+      3.5,
+      17.5,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "bottomY": 220.5,
+    "topY": 238.0
+  },
+  {
+    "id": "VoxelLadder_62",
+    "facing": "south",
+    "heightBlocks": 5,
+    "pos": [
+      75.25,
+      425.25,
+      -3.325
+    ],
+    "size": [
+      3.5,
+      17.5,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "bottomY": 416.5,
+    "topY": 434.0
+  },
+  {
+    "id": "VoxelLadder_63",
+    "facing": "south",
+    "heightBlocks": 6,
+    "pos": [
+      78.75,
+      294.0,
+      -3.325
+    ],
+    "size": [
+      3.5,
+      21.0,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "bottomY": 283.5,
+    "topY": 304.5
+  },
+  {
+    "id": "VoxelLadder_64",
+    "facing": "south",
+    "heightBlocks": 5,
+    "pos": [
+      78.75,
+      358.75,
+      -3.325
+    ],
+    "size": [
+      3.5,
+      17.5,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "bottomY": 350.0,
+    "topY": 367.5
+  },
+  {
+    "id": "VoxelLadder_65",
+    "facing": "south",
+    "heightBlocks": 7,
+    "pos": [
+      82.25,
+      166.25,
+      -3.325
+    ],
+    "size": [
+      3.5,
+      24.5,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "bottomY": 154.0,
+    "topY": 178.5
+  },
+  {
+    "id": "VoxelLadder_66",
+    "facing": "south",
+    "heightBlocks": 6,
+    "pos": [
+      82.25,
+      294.0,
+      -3.325
+    ],
+    "size": [
+      3.5,
+      21.0,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "bottomY": 283.5,
+    "topY": 304.5
+  },
+  {
+    "id": "VoxelLadder_67",
+    "facing": "south",
+    "heightBlocks": 5,
+    "pos": [
+      82.25,
+      358.75,
+      -3.325
+    ],
+    "size": [
+      3.5,
+      17.5,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "bottomY": 350.0,
+    "topY": 367.5
+  },
+  {
+    "id": "VoxelLadder_68",
+    "facing": "south",
+    "heightBlocks": 7,
+    "pos": [
+      85.75,
+      166.25,
+      -3.325
+    ],
+    "size": [
+      3.5,
+      24.5,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "bottomY": 154.0,
+    "topY": 178.5
+  },
+  {
+    "id": "VoxelLadder_69",
+    "facing": "north",
+    "heightBlocks": 1,
+    "pos": [
+      92.75,
+      113.75,
+      -0.175
+    ],
+    "size": [
+      3.5,
+      3.5,
+      0.35
+    ],
+    "normal": [
+      0.0,
+      0.0,
+      -1.0
+    ],
+    "bottomY": 112.0,
+    "topY": 115.5
+  }
+]

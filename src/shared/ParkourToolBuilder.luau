@@ -87,19 +87,19 @@ function ToolBuilder.createTool(itemId: string): Tool?
         -- Stepped voxel blade core + tip (SmoothPlastic with crisp metallic sheen instead of blown-out Neon)
         local bladeMat = Enum.Material.SmoothPlastic
         local bladeCore = attachPart(handle, "BladeCore", Vector3.new(0.13, 1.06, 0.08), CFrame.new(0, 0.80, 0), def.color, bladeMat, false)
-        bladeCore.Reflectance = def.glow and 0.18 or 0.08
+        bladeCore.Reflectance = 0.04
         attachPart(handle, "BladeEdge", Vector3.new(0.19, 0.94, 0.04), CFrame.new(0, 0.78, 0), def.accent, Enum.Material.SmoothPlastic)
         local bladeTip = attachPart(handle, "BladeTip", Vector3.new(0.10, 0.17, 0.07), CFrame.new(0, 1.40, 0), def.accent, bladeMat)
-        bladeTip.Reflectance = def.glow and 0.18 or 0.08
+        bladeTip.Reflectance = 0.04
 
-        -- Subtle shimmering trail emitter on blade core (replaces giant Sparkles flares)
+        -- Subtle shimmering trail emitter on blade core (never triggers screen bloom)
         local pe = Instance.new("ParticleEmitter")
         pe.Color = ColorSequence.new(def.accent)
-        pe.Size = NumberSequence.new(0.07, 0)
-        pe.Rate = 5
-        pe.Speed = NumberRange.new(0.5, 1.2)
-        pe.Lifetime = NumberRange.new(0.35, 0.65)
-        pe.LightEmission = 0.25
+        pe.Size = NumberSequence.new(0.06, 0)
+        pe.Rate = 4
+        pe.Speed = NumberRange.new(0.5, 1.0)
+        pe.Lifetime = NumberRange.new(0.35, 0.6)
+        pe.LightEmission = 0.05
         pe.Parent = bladeCore
     end
 
@@ -155,18 +155,18 @@ function ToolBuilder.createViewmodelItem(itemId: string): Model?
 
         local bladeMat = Enum.Material.SmoothPlastic
         local bladeCore = attachPart(handle, "BladeCore", Vector3.new(0.09, 0.68, 0.05), CFrame.new(0, 0.52, 0), def.color, bladeMat, false)
-        bladeCore.Reflectance = def.glow and 0.18 or 0.08
+        bladeCore.Reflectance = 0.04
         attachPart(handle, "BladeEdge", Vector3.new(0.13, 0.60, 0.03), CFrame.new(0, 0.50, 0), def.accent, Enum.Material.SmoothPlastic)
         local bladeTip = attachPart(handle, "BladeTip", Vector3.new(0.07, 0.11, 0.05), CFrame.new(0, 0.90, 0), def.accent, bladeMat)
-        bladeTip.Reflectance = def.glow and 0.18 or 0.08
+        bladeTip.Reflectance = 0.04
 
         local pe = Instance.new("ParticleEmitter")
         pe.Color = ColorSequence.new(def.accent)
         pe.Size = NumberSequence.new(0.05, 0)
-        pe.Rate = 4
-        pe.Speed = NumberRange.new(0.4, 0.9)
-        pe.Lifetime = NumberRange.new(0.3, 0.55)
-        pe.LightEmission = 0.25
+        pe.Rate = 3
+        pe.Speed = NumberRange.new(0.4, 0.8)
+        pe.Lifetime = NumberRange.new(0.3, 0.5)
+        pe.LightEmission = 0.05
         pe.Parent = bladeCore
     end
 
