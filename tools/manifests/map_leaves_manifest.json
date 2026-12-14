@@ -1,0 +1,226 @@
+[
+  {
+    "name": "MapLeaves_Band0",
+    "band": "Band0",
+    "fbx": "C:\\Users\\fashi\\Documents\\FFA Game Textures\\build\\assets\\meshes\\MapLeaves_Band0.fbx",
+    "world_center": [
+      -3.5,
+      110.46875,
+      5.25
+    ],
+    "world_size": [
+      175.0,
+      143.9375,
+      178.5
+    ],
+    "mesh_size": [
+      175.0,
+      143.9375,
+      178.5
+    ],
+    "mesh_offset": [
+      0.0,
+      0.0,
+      -0.0
+    ],
+    "verts_after_weld": 1664,
+    "pinned_verts": 209,
+    "bones": 147
+  },
+  {
+    "name": "MapLeaves_Band1_A",
+    "band": "Band1",
+    "fbx": "C:\\Users\\fashi\\Documents\\FFA Game Textures\\build\\assets\\meshes\\MapLeaves_Band1_A.fbx",
+    "world_center": [
+      -54.25,
+      231.0,
+      -8.75
+    ],
+    "world_size": [
+      115.5,
+      105.0,
+      220.5
+    ],
+    "mesh_size": [
+      115.5,
+      105.0,
+      220.5
+    ],
+    "mesh_offset": [
+      0.0,
+      0.0,
+      -0.0
+    ],
+    "verts_after_weld": 1601,
+    "pinned_verts": 473,
+    "bones": 169
+  },
+  {
+    "name": "MapLeaves_Band1_B",
+    "band": "Band1",
+    "fbx": "C:\\Users\\fashi\\Documents\\FFA Game Textures\\build\\assets\\meshes\\MapLeaves_Band1_B.fbx",
+    "world_center": [
+      35.0,
+      240.40625,
+      -5.25
+    ],
+    "world_size": [
+      98.0,
+      151.8125,
+      206.5
+    ],
+    "mesh_size": [
+      98.0,
+      151.8125,
+      206.5
+    ],
+    "mesh_offset": [
+      0.0,
+      0.0,
+      -0.0
+    ],
+    "verts_after_weld": 1896,
+    "pinned_verts": 393,
+    "bones": 172
+  },
+  {
+    "name": "MapLeaves_Band1_C",
+    "band": "Band1",
+    "fbx": "C:\\Users\\fashi\\Documents\\FFA Game Textures\\build\\assets\\meshes\\MapLeaves_Band1_C.fbx",
+    "world_center": [
+      89.25,
+      273.4375,
+      38.5
+    ],
+    "world_size": [
+      17.5,
+      98.875,
+      21.0
+    ],
+    "mesh_size": [
+      17.5,
+      98.875,
+      21.0
+    ],
+    "mesh_offset": [
+      0.0,
+      0.0,
+      -0.0
+    ],
+    "verts_after_weld": 227,
+    "pinned_verts": 33,
+    "bones": 16
+  },
+  {
+    "name": "MapLeaves_Band2",
+    "band": "Band2",
+    "fbx": "C:\\Users\\fashi\\Documents\\FFA Game Textures\\build\\assets\\meshes\\MapLeaves_Band2.fbx",
+    "world_center": [
+      3.5,
+      462.0,
+      -7.0
+    ],
+    "world_size": [
+      210.0,
+      140.0,
+      196.0
+    ],
+    "mesh_size": [
+      210.0,
+      140.0,
+      196.0
+    ],
+    "mesh_offset": [
+      0.0,
+      0.0,
+      -0.0
+    ],
+    "verts_after_weld": 1586,
+    "pinned_verts": 372,
+    "bones": 148
+  },
+  {
+    "name": "MapLeaves_Band3_A",
+    "band": "Band3",
+    "fbx": "C:\\Users\\fashi\\Documents\\FFA Game Textures\\build\\assets\\meshes\\MapLeaves_Band3_A.fbx",
+    "world_center": [
+      -47.25,
+      576.40625,
+      8.75
+    ],
+    "world_size": [
+      129.5,
+      109.8125,
+      80.5
+    ],
+    "mesh_size": [
+      129.5,
+      109.8125,
+      80.5
+    ],
+    "mesh_offset": [
+      0.0,
+      0.0,
+      -0.0
+    ],
+    "verts_after_weld": 3855,
+    "pinned_verts": 776,
+    "bones": 142
+  },
+  {
+    "name": "MapLeaves_Band3_B",
+    "band": "Band3",
+    "fbx": "C:\\Users\\fashi\\Documents\\FFA Game Textures\\build\\assets\\meshes\\MapLeaves_Band3_B.fbx",
+    "world_center": [
+      15.75,
+      583.40625,
+      89.25
+    ],
+    "world_size": [
+      59.5,
+      95.8125,
+      66.5
+    ],
+    "mesh_size": [
+      59.5,
+      95.8125,
+      66.5
+    ],
+    "mesh_offset": [
+      0.0,
+      0.0,
+      -0.0
+    ],
+    "verts_after_weld": 3778,
+    "pinned_verts": 730,
+    "bones": 146
+  },
+  {
+    "name": "MapLeaves_Band3_C",
+    "band": "Band3",
+    "fbx": "C:\\Users\\fashi\\Documents\\FFA Game Textures\\build\\assets\\meshes\\MapLeaves_Band3_C.fbx",
+    "world_center": [
+      85.75,
+      583.40625,
+      15.75
+    ],
+    "world_size": [
+      66.5,
+      95.8125,
+      59.5
+    ],
+    "mesh_size": [
+      66.5,
+      95.8125,
+      59.5
+    ],
+    "mesh_offset": [
+      0.0,
+      0.0,
+      -0.0
+    ],
+    "verts_after_weld": 3778,
+    "pinned_verts": 719,
+    "bones": 140
+  }
+]

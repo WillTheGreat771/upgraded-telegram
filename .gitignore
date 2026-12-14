@@ -1,0 +1,41 @@
+# Roblox place & model binaries
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
+*.lock
+
+# Heavy 3D, image, audio & video assets (stored via Roblox AssetIds)
+*.fbx
+*.glb
+*.gltf
+*.obj
+*.mtl
+*.png
+*.jpg
+*.jpeg
+*.tga
+*.dds
+*.wav
+*.mp3
+*.ogg
+*.mp4
+*.blend
+*.blend1
+
+# Generated asset caches & backups
+build/
+backups/
+map_leaves_voxels.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# OS / Editors
+.DS_Store
+Thumbs.db
+*.tmp
+.env
