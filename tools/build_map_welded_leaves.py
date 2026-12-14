@@ -87,6 +87,7 @@ def build_chunk_fbx(spec: dict) -> dict:
 
     bm = bmesh.new()
     uv_layer = bm.loops.layers.uv.verify()
+    snow_top_parent_bl = {}
 
     for vx, vy, vz, d_idx, tid, h_blk in spec["faces"]:
         corners = FACE_CORNERS_UNIT[d_idx]
@@ -97,6 +98,10 @@ def build_chunk_fbx(spec: dict) -> dict:
         verts = []
         for cx, cy, cz in corners:
             p_bl = mc_to_blender(vx + cx, vy + cy * h_blk, vz + cz, origin_mc, S, center)
+            if tid == 3 and cy == 1:
+                bot_bl = mc_to_blender(vx + cx, vy, vz + cz, origin_mc, S, center)
+                top_key = (round(p_bl.x * 100), round(p_bl.y * 100), round(p_bl.z * 100))
+                snow_top_parent_bl[top_key] = bot_bl
             verts.append(bm.verts.new(p_bl))
         f = bm.faces.new(verts)
         f.normal_update()
@@ -163,10 +168,15 @@ def build_chunk_fbx(spec: dict) -> dict:
     sigma2 = sigma * sigma
 
     pinned_vert_count = 0
+    locked_snow_top_count = 0
     for vert in mesh_data.vertices:
         p = vert.co
         key = (round(p.x * 100), round(p.y * 100), round(p.z * 100))
-        root_w = pin_lookup.get(key, 0.0)
+        p_eval = snow_top_parent_bl.get(key, p)
+        if p_eval is not p:
+            locked_snow_top_count += 1
+        eval_key = (round(p_eval.x * 100), round(p_eval.y * 100), round(p_eval.z * 100))
+        root_w = pin_lookup.get(key, pin_lookup.get(eval_key, 0.0))
         if root_w >= 0.999:
             root_vg.add([vert.index], 1.0, "REPLACE")
             pinned_vert_count += 1
@@ -178,7 +188,7 @@ def build_chunk_fbx(spec: dict) -> dict:
 
         scored = []
         for bname, bp in bone_positions:
-            d2 = (p - bp).length_squared
+            d2 = (p_eval - bp).length_squared
             w = 1.0 / (d2 + sigma2)
             scored.append((w, bname))
         scored.sort(reverse=True)
@@ -221,7 +231,7 @@ def build_chunk_fbx(spec: dict) -> dict:
     rbx_size = [round(max_x - min_x, 4), round(max_z - min_z, 4), round(max_y - min_y, 4)]
 
     print(
-        f"[BLENDER] {name}: verts={verts_before}->{verts_after} (staticPinned={pinned_vert_count}), "
+        f"[BLENDER] {name}: verts={verts_before}->{verts_after} (staticPinned={pinned_vert_count}, snowTopLocked={locked_snow_top_count}), "
         f"tris={len(mesh_data.polygons)*2}, bones={len(bone_positions)}+Root, size={rbx_size}, offset={rbx_bounds_center_offset}"
     )
     return {

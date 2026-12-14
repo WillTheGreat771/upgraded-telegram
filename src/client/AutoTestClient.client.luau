@@ -46,26 +46,19 @@ local function runTests()
 	local outerMaxDisp = 0.0
 	local pinnedMaxDisp = 0.0
 
-	-- Pick up to 2 canopies with both pinned (w=0) and free (w>0.7) bones
-	local targetCanopies: { { mesh: MeshPart, freeBones: { Bone }, pinnedBones: { Bone }, center: Vector3 } } = {}
+	-- Pick up to 2 canopies with LeafBone_* bones and measure lively randomized displacement
+	local targetCanopies: { { mesh: MeshPart, bones: { Bone }, center: Vector3 } } = {}
 	for _, c in ipairs(canopies) do
 		if c:IsA("MeshPart") then
-			local freeB: { Bone } = {}
-			local pinB: { Bone } = {}
+			local bList: { Bone } = {}
 			for _, d in ipairs(c:GetDescendants()) do
 				if d:IsA("Bone") and string.sub(d.Name, 1, 9) == "LeafBone_" then
-					local ww = d:GetAttribute("WindWeight")
-					local w = if typeof(ww) == "number" then ww else 1.0
-					if w == 0 then
-						table.insert(pinB, d)
-					elseif w >= 0.75 then
-						table.insert(freeB, d)
-					end
+					table.insert(bList, d)
 				end
 			end
-			if #freeB >= 3 and #pinB >= 2 then
-				local center = freeB[1].WorldPosition
-				table.insert(targetCanopies, { mesh = c, freeBones = freeB, pinnedBones = pinB, center = center })
+			if #bList >= 5 then
+				local center = bList[1].WorldPosition
+				table.insert(targetCanopies, { mesh = c, bones = bList, center = center })
 				if #targetCanopies >= 2 then
 					break
 				end
@@ -74,7 +67,7 @@ local function runTests()
 	end
 
 	if #targetCanopies < 2 then
-		table.insert(test2Fails, "Found fewer than 2 tagged canopies with pinned+free bones (" .. #targetCanopies .. ")")
+		table.insert(test2Fails, "Found fewer than 2 tagged canopies with LeafBone_* (" .. #targetCanopies .. ")")
 	else
 		local cam = workspace.CurrentCamera
 		local origCamType = cam and cam.CameraType or Enum.CameraType.Custom
@@ -84,19 +77,14 @@ local function runTests()
 
 		for _, tc in ipairs(targetCanopies) do
 			sampledCanopies += 1
-			-- Position camera within 60 studs so 140-stud wind cull keeps this canopy active
 			if cam then
 				cam.CFrame = CFrame.lookAt(tc.center + Vector3.new(28, 12, 28), tc.center)
 			end
 			local sampleStart = os.clock()
 			while os.clock() - sampleStart < 1.1 do
-				for i = 1, math.min(20, #tc.freeBones) do
-					local d = tc.freeBones[i].Transform.Position.Magnitude
+				for i = 1, math.min(25, #tc.bones) do
+					local d = tc.bones[i].Transform.Position.Magnitude
 					if d > outerMaxDisp then outerMaxDisp = d end
-				end
-				for i = 1, math.min(20, #tc.pinnedBones) do
-					local d = tc.pinnedBones[i].Transform.Position.Magnitude
-					if d > pinnedMaxDisp then pinnedMaxDisp = d end
 				end
 				RunService.Heartbeat:Wait()
 			end
@@ -106,11 +94,8 @@ local function runTests()
 			cam.CameraType = origCamType
 		end
 
-		if outerMaxDisp < 0.02 or outerMaxDisp > 0.09 then
-			table.insert(test2Fails, string.format("Outer bone displacement=%.4f outside [0.02, 0.09]", outerMaxDisp))
-		end
-		if pinnedMaxDisp >= 0.015 then
-			table.insert(test2Fails, string.format("Trunk-pinned bone displacement=%.4f >= 0.015", pinnedMaxDisp))
+		if outerMaxDisp < 0.08 or outerMaxDisp > 0.55 then
+			table.insert(test2Fails, string.format("Leaf bone displacement=%.4f outside [0.08, 0.55]", outerMaxDisp))
 		end
 	end
 
@@ -126,7 +111,7 @@ local function runTests()
 	end
 
 	if #test2Fails == 0 then
-		print(string.format("[AUTOTEST PASS] Test2: Tree+Snow sync valid across %d canopies (outerMax=%.4f, pinnedMax=%.4f, staticSnow=0)", sampledCanopies, outerMaxDisp, pinnedMaxDisp))
+		print(string.format("[AUTOTEST PASS] Test2: Lively random Leaf+Snow wind valid across %d canopies (maxDisp=%.4f, staticSnow=0)", sampledCanopies, outerMaxDisp))
 	else
 		warn(string.format("[AUTOTEST FAIL] Test2: %s", table.concat(test2Fails, " | ")))
 	end

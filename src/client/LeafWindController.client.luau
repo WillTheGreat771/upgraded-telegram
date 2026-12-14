@@ -1,7 +1,8 @@
 --!strict
--- Client-Side Subtle Trunk-Pinned World-Space Wind Controller (BSL v10.1.9)
--- Horizontal sway: 0.04-0.07 studs max; Vertical flutter: 0.015-0.025 studs max.
--- Trunk/log/static-adjacent bones carry WindWeight = 0.0 so canopies never detach or clip.
+-- Client-Side Lively Randomized BSL + Organic Rustle Wind Controller
+-- Reverted trunk-freeze damping & increased amplitude above the 0.22 baseline (0.29 H / 0.13 V)
+-- with randomized per-bone frequencies, phases, Perlin noise drift, and gust variation.
+-- Snow caps inside the rebuilt FBX chunks inherit identical bone weights as leaf tops beneath them.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -13,25 +14,58 @@ local ParkourConfig = require(ReplicatedStorage:WaitForChild("ParkourConfig"))
 local player = Players.LocalPlayer
 local BLOCK_STUDS = ParkourConfig.BLOCK_STUDS or 3.5
 
-local ANIM_SPEED = 1.05
-local LEAF_DENSITY = 0.28
-local MAX_H_AMP = 0.058 -- within 0.04-0.07 studs
-local MAX_V_AMP = 0.020 -- within 0.015-0.025 studs
-local CULL_DIST = 140
+local ANIM_SPEED = 1.25
+local LEAF_DENSITY = 0.25
+local MAX_H_AMP = 0.29 -- slightly livelier than original 0.22 baseline
+local MAX_V_AMP = 0.13
+local CULL_DIST = 150
 local CULL_DIST_SQ = CULL_DIST * CULL_DIST
 
-local function calcContinuousBSLWave(bx: number, by: number, bz: number, timeSec: number, hAmp: number, vAmp: number): CFrame
-	if hAmp <= 0.0001 and vAmp <= 0.0001 then
-		return CFrame.identity
-	end
-	local pX = bx * LEAF_DENSITY + timeSec * 1.15
-	local pY = by * LEAF_DENSITY + timeSec * 0.92
-	local pZ = bz * LEAF_DENSITY + timeSec * 1.04
-	local gust = 0.78 + 0.22 * math.sin(timeSec * 0.43 + bx * 0.08 + bz * 0.08)
+local rng = Random.new()
 
-	local wx = (math.sin(pY * 1.7 + pZ * 1.3) * 0.65 + math.cos(pZ * 2.9 - pX * 0.8) * 0.35) * hAmp * gust
-	local wy = (math.sin(pX * 1.4 + pZ * 1.9 + 0.85) * 0.55 + math.sin(pY * 2.3 + pZ * 1.1) * 0.45) * vAmp * gust
-	local wz = (math.cos(pX * 1.6 + pY * 1.5 + 1.7) * 0.65 + math.sin(pY * 2.7 - pZ * 0.9) * 0.35) * hAmp * gust
+local function calcRandomBSLWave(
+	bx: number,
+	by: number,
+	bz: number,
+	timeSec: number,
+	hAmp: number,
+	vAmp: number,
+	fX: number,
+	fY: number,
+	fZ: number,
+	phiX: number,
+	phiY: number,
+	phiZ: number,
+	gustFreq: number,
+	gustPhase: number,
+	ampScale: number,
+	seed: number
+): CFrame
+	-- Coherent macro breeze (45%) + randomized non-repeating Perlin/harmonic rustle (55%)
+	local pX = bx * LEAF_DENSITY + timeSec * 1.18
+	local pY = by * LEAF_DENSITY + timeSec * 0.94
+	local pZ = bz * LEAF_DENSITY + timeSec * 1.07
+
+	local macroX = math.sin(pY * 1.7 + pZ * 1.3) * 0.65 + math.cos(pZ * 2.7 - pX * 0.8) * 0.35
+	local macroY = math.sin(pX * 1.4 + pZ * 1.9 + 0.85) * 0.55 + math.sin(pY * 2.3 + pZ * 1.1) * 0.45
+	local macroZ = math.cos(pX * 1.6 + pY * 1.5 + 1.7) * 0.65 + math.sin(pY * 2.5 - pZ * 0.9) * 0.35
+
+	local nX = math.noise(timeSec * 0.72 * fX, seed * 0.37, phiX) * 1.65
+	local nY = math.noise(seed * 0.53, timeSec * 0.68 * fY, phiY) * 1.65
+	local nZ = math.noise(phiZ, seed * 0.41, timeSec * 0.74 * fZ) * 1.65
+
+	local randX = math.sin(timeSec * 1.45 * fX + phiX) * 0.55 + math.cos(timeSec * 2.35 * fZ + phiY) * 0.25 + nX * 0.60
+	local randY = math.sin(timeSec * 1.32 * fY + phiY) * 0.55 + math.sin(timeSec * 2.15 * fX + phiZ) * 0.25 + nY * 0.60
+	local randZ = math.cos(timeSec * 1.40 * fZ + phiZ) * 0.55 + math.sin(timeSec * 2.25 * fY + phiX) * 0.25 + nZ * 0.60
+
+	local gust = (0.68 + 0.32 * math.sin(timeSec * 0.46 + bx * 0.08 + bz * 0.08))
+		* (0.72 + 0.28 * math.sin(timeSec * gustFreq + gustPhase))
+	local scaleH = hAmp * ampScale * gust
+	local scaleV = vAmp * ampScale * gust
+
+	local wx = (macroX * 0.45 + randX * 0.55) * scaleH
+	local wy = (macroY * 0.45 + randY * 0.55) * scaleV
+	local wz = (macroZ * 0.45 + randZ * 0.55) * scaleH
 	return CFrame.new(wx, wy, wz)
 end
 
@@ -41,7 +75,16 @@ type BoneNode = {
 	bx: number,
 	by: number,
 	bz: number,
-	windWeight: number,
+	fX: number,
+	fY: number,
+	fZ: number,
+	phiX: number,
+	phiY: number,
+	phiZ: number,
+	gustFreq: number,
+	gustPhase: number,
+	ampScale: number,
+	seed: number,
 	wasActive: boolean,
 }
 
@@ -54,7 +97,22 @@ type CanopyEntry = {
 }
 
 local canopies: { [Instance]: CanopyEntry } = {}
-local bandBones: { { bone: Bone, phaseOffset: number } } = {}
+local bandBones: {
+	{
+		bone: Bone,
+		phaseOffset: number,
+		fX: number,
+		fY: number,
+		fZ: number,
+		phiX: number,
+		phiY: number,
+		phiZ: number,
+		gustFreq: number,
+		gustPhase: number,
+		ampScale: number,
+		seed: number,
+	}
+} = {}
 local bandBoneSet: { [Bone]: boolean } = {}
 
 local function registerCanopy(inst: Instance)
@@ -70,18 +128,22 @@ local function registerCanopy(inst: Instance)
 		if desc:IsA("Bone") and string.sub(desc.Name, 1, 9) == "LeafBone_" then
 			local wp = desc.WorldPosition
 			sumPos += wp
-			local wAttr = desc:GetAttribute("WindWeight")
-			local ww = if typeof(wAttr) == "number" then math.clamp(wAttr, 0, 1) else 1.0
-			if ww == 0 then
-				desc.Transform = CFrame.identity
-			end
 			table.insert(bones, {
 				bone = desc,
 				pos = wp,
 				bx = wp.X / BLOCK_STUDS,
 				by = wp.Y / BLOCK_STUDS,
 				bz = wp.Z / BLOCK_STUDS,
-				windWeight = ww,
+				fX = rng:NextNumber(0.68, 1.52),
+				fY = rng:NextNumber(0.68, 1.52),
+				fZ = rng:NextNumber(0.68, 1.52),
+				phiX = rng:NextNumber(0, math.pi * 2),
+				phiY = rng:NextNumber(0, math.pi * 2),
+				phiZ = rng:NextNumber(0, math.pi * 2),
+				gustFreq = rng:NextNumber(0.24, 0.74),
+				gustPhase = rng:NextNumber(0, math.pi * 2),
+				ampScale = rng:NextNumber(0.75, 1.28),
+				seed = rng:NextNumber(1, 500),
 				wasActive = true,
 			})
 		elseif desc:IsA("MeshPart") then
@@ -117,6 +179,16 @@ local function registerBandBone(desc: Instance)
 		table.insert(bandBones, {
 			bone = desc,
 			phaseOffset = pNum * 1.45,
+			fX = rng:NextNumber(0.70, 1.45),
+			fY = rng:NextNumber(0.70, 1.45),
+			fZ = rng:NextNumber(0.70, 1.45),
+			phiX = rng:NextNumber(0, math.pi * 2),
+			phiY = rng:NextNumber(0, math.pi * 2),
+			phiZ = rng:NextNumber(0, math.pi * 2),
+			gustFreq = rng:NextNumber(0.25, 0.70),
+			gustPhase = rng:NextNumber(0, math.pi * 2),
+			ampScale = rng:NextNumber(0.80, 1.25),
+			seed = rng:NextNumber(1, 500),
 		})
 	end
 end
@@ -144,18 +216,18 @@ RunService.Heartbeat:Connect(function(dt: number)
 	local quality01 = (player:GetAttribute("GraphicsQuality") :: number?)
 	if quality01 == nil then quality01 = 1.0 end
 
-	local stepInterval = (quality01 >= 0.40) and (1 / 30) or (1 / 20)
+	local stepInterval = (quality01 >= 0.40) and (1 / 45) or (1 / 25)
 	windAccum += dt
 	if windAccum < stepInterval then return end
 	windAccum = 0
 
 	local camPos = cam.CFrame.Position
 	local timeSec = (os.clock() % 3600) * ANIM_SPEED
-	local qScale = 0.55 + 0.45 * quality01
+	local qScale = 0.50 + 0.50 * quality01
 	local hAmp = MAX_H_AMP * qScale
 	local vAmp = MAX_V_AMP * qScale
 
-	-- 1. Welded Skinned 3-Species Leaves + Snow Caps (trunk-pinned, 140-stud cull)
+	-- 1. Welded Skinned 3-Species Leaves + Snow Caps (lively randomized motion, snow locked via vertex weights)
 	for _, entry in pairs(canopies) do
 		local dVec = entry.center - camPos
 		local dSq = dVec.X * dVec.X + dVec.Y * dVec.Y + dVec.Z * dVec.Z
@@ -163,28 +235,20 @@ RunService.Heartbeat:Connect(function(dt: number)
 		if dSq <= broadLim * broadLim then
 			entry.wasActive = true
 			for _, node in ipairs(entry.bones) do
-				if node.windWeight <= 0.001 then
-					if node.wasActive then
-						node.wasActive = false
-						node.bone.Transform = CFrame.identity
-					end
-				else
-					local bVec = node.pos - camPos
-					local bSq = bVec.X * bVec.X + bVec.Y * bVec.Y + bVec.Z * bVec.Z
-					if bSq <= CULL_DIST_SQ then
-						node.wasActive = true
-						node.bone.Transform = calcContinuousBSLWave(
-							node.bx,
-							node.by,
-							node.bz,
-							timeSec,
-							hAmp * node.windWeight,
-							vAmp * node.windWeight
-						)
-					elseif node.wasActive then
-						node.wasActive = false
-						node.bone.Transform = CFrame.identity
-					end
+				local bVec = node.pos - camPos
+				local bSq = bVec.X * bVec.X + bVec.Y * bVec.Y + bVec.Z * bVec.Z
+				if bSq <= CULL_DIST_SQ then
+					node.wasActive = true
+					node.bone.Transform = calcRandomBSLWave(
+						node.bx, node.by, node.bz,
+						timeSec, hAmp, vAmp,
+						node.fX, node.fY, node.fZ,
+						node.phiX, node.phiY, node.phiZ,
+						node.gustFreq, node.gustPhase, node.ampScale, node.seed
+					)
+				elseif node.wasActive then
+					node.wasActive = false
+					node.bone.Transform = CFrame.identity
 				end
 			end
 		elseif entry.wasActive then
@@ -198,12 +262,18 @@ RunService.Heartbeat:Connect(function(dt: number)
 		end
 	end
 
-	-- 2. Original Map Plant Bones (WindPhase_1..8, gentle bottom-pinned sway)
+	-- 2. Original Map Plant Bones (WindPhase_1..8, lively randomized sway)
 	if #bandBones > 0 then
-		local plantH = 0.042 * qScale
-		local plantV = 0.012 * qScale
+		local plantH = 0.16 * qScale
+		local plantV = 0.05 * qScale
 		for _, b in ipairs(bandBones) do
-			b.bone.Transform = calcContinuousBSLWave(b.phaseOffset, b.phaseOffset * 0.5, -b.phaseOffset * 0.7, timeSec * 1.15, plantH, plantV)
+			b.bone.Transform = calcRandomBSLWave(
+				b.phaseOffset, b.phaseOffset * 0.5, -b.phaseOffset * 0.7,
+				timeSec * 1.15, plantH, plantV,
+				b.fX, b.fY, b.fZ,
+				b.phiX, b.phiY, b.phiZ,
+				b.gustFreq, b.gustPhase, b.ampScale, b.seed
+			)
 		end
 	end
 end)

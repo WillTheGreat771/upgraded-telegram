@@ -9,6 +9,7 @@ import os
 import sys
 from collections import defaultdict
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, r"C:\Users\fashi\.gemini\antigravity\brain\f8e85607-2b06-47bf-846f-3668cb634325\scratch")
 import build_parkour_assets as bpa
 
@@ -216,6 +217,22 @@ def main():
                                     continue
                         faces.append([vx, float(vy + 1), vz, d_idx, 3, h_blk])
                         accum_bounds(float(vx), float(vy + 1), float(vz), h_blk)
+
+            # Synchronize bottom/top column pins for every snow cap so snow never shears into leaves
+            for vx, vy, vz in voxels:
+                sc = (vx, vy + 1, vz)
+                if sc in moving_snow_set:
+                    layers = int(plist[grid[sc]][1].get("layers", "1"))
+                    h_blk = layers / 8.0
+                    y_bot = round(float(vy + 1), 4)
+                    y_top = round(float(vy + 1) + h_blk, 4)
+                    for cx in (vx, vx + 1):
+                        for cz in (vz, vz + 1):
+                            k_bot = (round(float(cx), 4), y_bot, round(float(cz), 4))
+                            k_top = (round(float(cx), 4), y_top, round(float(cz), 4))
+                            if k_bot in pinned_points or k_top in pinned_points:
+                                pinned_points.add(k_bot)
+                                pinned_points.add(k_top)
 
             if not faces:
                 continue
