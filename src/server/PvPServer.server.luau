@@ -155,8 +155,8 @@ local function attachHandProp(char: Model, itemId: string?, isOffhand: boolean)
 	-- Natural Minecraft third-person hold orientation relative to RightHand / LeftHand
 	local gripOffset: CFrame
 	if def.category == "Sword" or def.category == "Axe" or def.category == "Tool" then
-		local rotY = isOffhand and math.rad(-90) or math.rad(90)
-		gripOffset = CFrame.new(0, -0.05, -0.18) * CFrame.Angles(math.rad(-42), rotY, math.rad(0))
+		local rotY = math.rad(-90)
+		gripOffset = CFrame.new(0, -0.05, -0.18) * CFrame.Angles(math.rad(-12), rotY, math.rad(-10))
 	elseif def.category == "Shield" then
 		local sideX = isOffhand and -0.24 or 0.24
 		gripOffset = CFrame.new(sideX, 0.05, -0.22) * CFrame.Angles(0, math.rad(isOffhand and 90 or -90), 0)

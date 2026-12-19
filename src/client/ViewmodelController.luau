@@ -54,7 +54,7 @@ local vmCosmeticKind = ""
 
 -- Dual-hand Blender PvP MeshParts
 local mainItemId = "diamond_sword"
-local offItemId = "netherite_sword"
+local offItemId = ""
 local mainMesh: MeshPart? = nil
 local offMesh: MeshPart? = nil
 local mainCat = "Sword"
@@ -75,7 +75,7 @@ local function clonePvPMesh(itemId: string?, tagName: string): (MeshPart?, strin
 
 	local mp = template:Clone()
 	mp.Name = tagName
-	mp.Size = template.Size * 0.74
+	mp.Size = template.Size * 0.85
 	mp.Anchored = true
 	mp.CanCollide = false
 	mp.CanQuery = false
@@ -245,44 +245,41 @@ function ViewmodelController.syncCharacter(char: Model)
 	syncCosmeticTool(char)
 end
 
--- Exact Sword.webp framing transforms relative to Camera CFrame
+-- Exact Sword.webp right-hand Minecraft handheld framing (handle tucked bottom-right, blade rising up-and-right with 3/4 face angled toward player)
+-- Verified local FBX axes in Roblox: (-X, +Y, 0) = blade tip, (+X, -Y, 0) = handle/pommel
 local function getMainItemCF(cat: string, drawA: number, block: boolean, eatBob: number): CFrame
 	if cat == "Sword" then
 		if block then
-			-- Iconic Minecraft 1.8 sword-block guard tilt
-			return CFrame.new(0.62, -0.50, -1.42) * CFrame.Angles(math.rad(-26), math.rad(42), math.rad(34))
+			return CFrame.new(0.56, -0.46, -1.16) * CFrame.Angles(math.rad(-24), math.rad(46), math.rad(28))
 		end
-		-- Bottom-right corner matching Sword.webp (FBX faces tip up-left at Y=0..20 deg)
-		return CFrame.new(1.06, -0.78, -1.68) * CFrame.Angles(math.rad(-6), math.rad(16), math.rad(8))
+		return CFrame.new(0.84, -0.66, -1.26) * CFrame.Angles(0, math.rad(82), 0) * CFrame.Angles(0, 0, math.rad(-22))
 	elseif cat == "Axe" or cat == "Tool" then
-		return CFrame.new(1.02, -0.74, -1.62) * CFrame.Angles(math.rad(-6), math.rad(16), math.rad(8))
+		return CFrame.new(0.84, -0.64, -1.26) * CFrame.Angles(0, math.rad(82), 0) * CFrame.Angles(0, 0, math.rad(-22))
 	elseif cat == "Shield" then
 		if block then
-			return CFrame.new(0.38, -0.34, -1.32) * CFrame.Angles(math.rad(-4), math.rad(8), math.rad(4))
+			return CFrame.new(0.36, -0.32, -1.28) * CFrame.Angles(math.rad(-4), math.rad(8), math.rad(4))
 		end
-		return CFrame.new(0.96, -0.78, -1.62) * CFrame.Angles(math.rad(-4), math.rad(18), math.rad(6))
+		return CFrame.new(0.92, -0.76, -1.52) * CFrame.Angles(math.rad(-4), math.rad(16), math.rad(4))
 	elseif cat == "Bow" then
 		local pullZ = drawA * 0.22
 		local tremor = (drawA > 0.75) and math.sin(os.clock() * 48) * 0.008 or 0
-		return CFrame.new(0.92 + tremor, -0.62 + tremor, -1.56 + pullZ) * CFrame.Angles(math.rad(-6 - drawA * 8), math.rad(16), math.rad(8))
+		return CFrame.new(0.78 + tremor, -0.52 + tremor, -1.30 + pullZ) * CFrame.Angles(0, math.rad(80), 0) * CFrame.Angles(0, 0, math.rad(-16 - drawA * 10))
 	else
-		return CFrame.new(0.88, -0.58 + eatBob, -1.66) * CFrame.Angles(math.rad(-4), math.rad(14), math.rad(2))
+		return CFrame.new(0.82, -0.56 + eatBob, -1.48) * CFrame.Angles(0, math.rad(22), 0)
 	end
 end
 
 local function getOffItemCF(cat: string, block: boolean): CFrame
-	if cat == "Sword" then
-		-- Bottom-left corner mirrored matching Sword.webp (tip up-right at Y=160..170 deg)
-		return CFrame.new(-1.08, -0.78, -1.70) * CFrame.Angles(math.rad(-6), math.rad(164), math.rad(-8))
-	elseif cat == "Axe" or cat == "Tool" then
-		return CFrame.new(-1.04, -0.74, -1.64) * CFrame.Angles(math.rad(-6), math.rad(164), math.rad(-8))
+	if cat == "Sword" or cat == "Axe" or cat == "Tool" then
+		-- Mirrored left-hand Minecraft handheld angle (only visible when player manually equips offhand via F / Inventory)
+		return CFrame.new(-0.84, -0.66, -1.26) * CFrame.Angles(0, math.rad(98), 0) * CFrame.Angles(0, 0, math.rad(-22))
 	elseif cat == "Shield" then
 		if block then
-			return CFrame.new(-0.38, -0.34, -1.32) * CFrame.Angles(math.rad(-4), math.rad(172), math.rad(-4))
+			return CFrame.new(-0.36, -0.32, -1.28) * CFrame.Angles(math.rad(-4), math.rad(172), math.rad(-4))
 		end
-		return CFrame.new(-0.98, -0.78, -1.62) * CFrame.Angles(math.rad(-4), math.rad(162), math.rad(-6))
+		return CFrame.new(-0.92, -0.76, -1.52) * CFrame.Angles(math.rad(-4), math.rad(164), math.rad(-4))
 	else
-		return CFrame.new(-0.88, -0.58, -1.66) * CFrame.Angles(math.rad(-4), math.rad(166), math.rad(-2))
+		return CFrame.new(-0.82, -0.56, -1.48) * CFrame.Angles(0, math.rad(158), 0)
 	end
 end
 
@@ -397,8 +394,8 @@ function ViewmodelController.bind(isCursorFreeFn: () -> boolean)
 				local a = swingAlpha
 				local arc = math.sin(a * math.pi)
 				local snap = math.sin((a ^ 0.72) * math.pi)
-				swingCF = CFrame.new(-arc * 0.28, -arc * 0.12, -arc * 0.18)
-					* CFrame.Angles(math.rad(-66 * snap), math.rad(28 * arc), math.rad(44 * arc))
+				swingCF = CFrame.new(-arc * 0.34, -arc * 0.16, -arc * 0.14)
+					* CFrame.Angles(math.rad(-58 * snap), math.rad(36 * arc), math.rad(32 * arc))
 			end
 		end
 

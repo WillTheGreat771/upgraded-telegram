@@ -18,7 +18,7 @@ local ANIM_SPEED = 1.25
 local LEAF_DENSITY = 0.25
 local MAX_H_AMP = 0.29 -- slightly livelier than original 0.22 baseline
 local MAX_V_AMP = 0.13
-local CULL_DIST = 150
+local CULL_DIST = 110
 local CULL_DIST_SQ = CULL_DIST * CULL_DIST
 
 local rng = Random.new()
@@ -216,7 +216,7 @@ RunService.Heartbeat:Connect(function(dt: number)
 	local quality01 = (player:GetAttribute("GraphicsQuality") :: number?)
 	if quality01 == nil then quality01 = 1.0 end
 
-	local stepInterval = (quality01 >= 0.40) and (1 / 45) or (1 / 25)
+	local stepInterval = (quality01 >= 0.40) and (1 / 30) or (1 / 20)
 	windAccum += dt
 	if windAccum < stepInterval then return end
 	windAccum = 0

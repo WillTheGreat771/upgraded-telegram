@@ -1448,19 +1448,33 @@ function ParkourUI.create(callbacks: UICallbacks)
 		rescueBanner.Visible = false
 	end)
 
-	-- Animate golden shimmer gradients smoothly & update hourly countdown
-	RunService.RenderStepped:Connect(function()
-		local t = (os.clock() * 0.85) % 2.4 - 1.2
-		for _, grad in ipairs(shimmerGradients) do
-			if grad.Parent then
-				grad.Offset = Vector2.new(t, 0)
+	-- Animate golden shimmer gradients smoothly (~20 Hz) & update hourly countdown (2 Hz)
+	local uiAnimAccum = 0
+	local uiTimerAccum = 0
+	RunService.RenderStepped:Connect(function(dt: number)
+		uiAnimAccum += dt
+		uiTimerAccum += dt
+		if uiAnimAccum >= 0.05 then
+			uiAnimAccum = 0
+			local t = (os.clock() * 0.85) % 2.4 - 1.2
+			for _, grad in ipairs(shimmerGradients) do
+				local par = grad.Parent
+				if par and par:IsA("GuiObject") and par.Visible then
+					local anc = par.Parent
+					if anc == nil or not anc:IsA("GuiObject") or anc.Visible then
+						grad.Offset = Vector2.new(t, 0)
+					end
+				end
 			end
 		end
-		local rem = math.max(0, ((profile.hourlyEndUnix :: number?) or 0) - os.time())
-		local hStr = string.format("%02d:%02d", math.floor(rem / 60), rem % 60)
-		if hStr ~= lastHourlyStr then
-			lastHourlyStr = hStr
-			hourlyTimerLbl.Text = hStr
+		if uiTimerAccum >= 0.5 then
+			uiTimerAccum = 0
+			local rem = math.max(0, ((profile.hourlyEndUnix :: number?) or 0) - os.time())
+			local hStr = string.format("%02d:%02d", math.floor(rem / 60), rem % 60)
+			if hStr ~= lastHourlyStr then
+				lastHourlyStr = hStr
+				hourlyTimerLbl.Text = hStr
+			end
 		end
 	end)
 

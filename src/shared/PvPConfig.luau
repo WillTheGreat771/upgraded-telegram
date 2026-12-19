@@ -250,7 +250,7 @@ PvPConfig.DEFAULT_HOTBAR = {
 	{ id = "golden_apple", count = 8 },
 } :: { SlotEntry? }
 
-PvPConfig.DEFAULT_OFFHAND = { id = "netherite_sword", count = 1 } :: SlotEntry?
+PvPConfig.DEFAULT_OFFHAND = nil :: SlotEntry?
 
 -- Default backpack slots 1..27 (main inventory grid 9x3)
 function PvPConfig.createDefaultBackpack(): { [number]: SlotEntry? }
@@ -260,6 +260,7 @@ function PvPConfig.createDefaultBackpack(): { [number]: SlotEntry? }
 	bp[3] = { id = "diamond_hoe", count = 1 }
 	bp[4] = { id = "iron_sword", count = 1 }
 	bp[5] = { id = "arrow", count = 32 }
+	bp[6] = { id = "netherite_sword", count = 1 }
 	return bp
 end
 

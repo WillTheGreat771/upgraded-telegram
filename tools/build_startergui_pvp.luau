@@ -320,7 +320,7 @@ local selFrame = makePixelImg(
 )
 selFrame.ZIndex = 6
 
--- Offhand Slot (left of Hotbar, pre-populated with Netherite Sword!)
+-- Offhand Slot (left of Hotbar, empty by default; press F to swap any item here)
 local offhandSlot = makePixelImg(
 	bottomRoot,
 	"OffhandSlot",
