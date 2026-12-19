@@ -252,9 +252,9 @@ local function getMainItemCF(cat: string, drawA: number, block: boolean, eatBob:
 		if block then
 			return CFrame.new(0.56, -0.46, -1.16) * CFrame.Angles(math.rad(-24), math.rad(46), math.rad(28))
 		end
-		return CFrame.new(0.84, -0.66, -1.26) * CFrame.Angles(0, math.rad(82), 0) * CFrame.Angles(0, 0, math.rad(-22))
+		return CFrame.new(1.06, -0.84, -1.22) * CFrame.Angles(0, math.rad(72), 0) * CFrame.Angles(0, 0, math.rad(-28))
 	elseif cat == "Axe" or cat == "Tool" then
-		return CFrame.new(0.84, -0.64, -1.26) * CFrame.Angles(0, math.rad(82), 0) * CFrame.Angles(0, 0, math.rad(-22))
+		return CFrame.new(1.04, -0.80, -1.22) * CFrame.Angles(0, math.rad(72), 0) * CFrame.Angles(0, 0, math.rad(-28))
 	elseif cat == "Shield" then
 		if block then
 			return CFrame.new(0.36, -0.32, -1.28) * CFrame.Angles(math.rad(-4), math.rad(8), math.rad(4))
@@ -272,7 +272,7 @@ end
 local function getOffItemCF(cat: string, block: boolean): CFrame
 	if cat == "Sword" or cat == "Axe" or cat == "Tool" then
 		-- Mirrored left-hand Minecraft handheld angle (only visible when player manually equips offhand via F / Inventory)
-		return CFrame.new(-0.84, -0.66, -1.26) * CFrame.Angles(0, math.rad(98), 0) * CFrame.Angles(0, 0, math.rad(-22))
+		return CFrame.new(-1.06, -0.84, -1.22) * CFrame.Angles(0, math.rad(108), 0) * CFrame.Angles(0, 0, math.rad(-28))
 	elseif cat == "Shield" then
 		if block then
 			return CFrame.new(-0.36, -0.32, -1.28) * CFrame.Angles(math.rad(-4), math.rad(172), math.rad(-4))
