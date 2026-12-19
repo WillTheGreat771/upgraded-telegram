@@ -274,11 +274,11 @@ function ParkourUI.create(callbacks: UICallbacks)
 	toastLbl.Size = UDim2.fromScale(1, 1)
 	toastLbl.TextTransparency = 1
 
-	-- Bottom-Left Compact Stat & Controls Dock
+	-- Top-Left Compact Stat & Controls Dock (keeps bottom-center Hotbar & Offhand clear)
 	local dock = Instance.new("Frame")
-	dock.AnchorPoint = Vector2.new(0, 1)
-	dock.Position = UDim2.new(0, 14, 1, -14)
-	dock.Size = UDim2.fromOffset(468, 74)
+	dock.AnchorPoint = Vector2.new(0, 0)
+	dock.Position = UDim2.new(0, 14, 0, 96)
+	dock.Size = UDim2.fromOffset(456, 70)
 	dock.BackgroundColor3 = C.bg
 	dock.BackgroundTransparency = 0.18
 	dock.ZIndex = 6
@@ -315,11 +315,11 @@ function ParkourUI.create(callbacks: UICallbacks)
 	addStroke(rebirthBtn, C.gold, 0.25, 1)
 	applyShimmerEffect(rebirthBtn, shimmerGradients)
 
-	-- Bottom-Center Serene Music Bar
+	-- Top-Right Serene Music Bar (moved below Hourly Deal so bottom PvP Hotbar is unobstructed)
 	local musicBar = Instance.new("Frame")
-	musicBar.AnchorPoint = Vector2.new(0.5, 1)
-	musicBar.Position = UDim2.new(0.5, 0, 1, -14)
-	musicBar.Size = UDim2.fromOffset(330, 48)
+	musicBar.AnchorPoint = Vector2.new(1, 0)
+	musicBar.Position = UDim2.new(1, -14, 0, 88)
+	musicBar.Size = UDim2.fromOffset(252, 46)
 	musicBar.BackgroundColor3 = C.bg
 	musicBar.BackgroundTransparency = 0.22
 	musicBar.ZIndex = 6

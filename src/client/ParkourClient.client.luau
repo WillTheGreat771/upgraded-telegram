@@ -194,7 +194,7 @@ musicSound.Looped = false
 musicSound.Parent = SoundService
 
 local function updateCursorLock()
-	local modalOpen = ui and ui.isAnyPanelOpen() or false
+	local modalOpen = (ui and ui.isAnyPanelOpen() or false) or (player:GetAttribute("PvPInventoryOpen") == true)
 	local unlocked = altCursorFree or modalOpen
 	modalUnlockBtn.Visible = unlocked
 	if unlocked then
@@ -214,9 +214,11 @@ local function updateCursorLock()
 end
 
 local function isCursorFree(): boolean
-	local modalOpen = ui and ui.isAnyPanelOpen() or false
+	local modalOpen = (ui and ui.isAnyPanelOpen() or false) or (player:GetAttribute("PvPInventoryOpen") == true)
 	return altCursorFree or modalOpen
 end
+
+player:GetAttributeChangedSignal("PvPInventoryOpen"):Connect(updateCursorLock)
 
 ViewmodelController.bind(isCursorFree)
 
