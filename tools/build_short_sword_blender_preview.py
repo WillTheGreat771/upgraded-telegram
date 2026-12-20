@@ -169,7 +169,7 @@ def build_backdrop() -> None:
     ramp.color_ramp.elements[0].color = (0.36, 0.56, 0.88, 1.0)
     ramp.color_ramp.elements[1].position = 0.35
     ramp.color_ramp.elements[1].color = (0.48, 0.72, 1.0, 1.0)
-    bg_n.inputs["Strength"].default_value = 0.95
+    bg_n.inputs["Strength"].default_value = 0.55
     nt.links.new(tex_coord.outputs["Generated"], sep.inputs["Vector"])
     nt.links.new(sep.outputs["Z"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bg_n.inputs["Color"])
@@ -183,35 +183,41 @@ def build_backdrop() -> None:
     gm.use_nodes = True
     gbsdf = gm.node_tree.nodes.get("Principled BSDF")
     if gbsdf:
-        gbsdf.inputs["Base Color"].default_value = (0.28, 0.44, 0.14, 1.0)
+        gbsdf.inputs["Base Color"].default_value = (0.22, 0.36, 0.11, 1.0)
         gbsdf.inputs["Roughness"].default_value = 0.95
     ground.data.materials.append(gm)
 
 
 def setup_lighting() -> None:
-    # Sun hitting from upper-left-front so the broad -Y face is crisp and well-lit,
-    # while the stepped 1-pixel edge faces get subtle Minecraft directional contrast.
+    # Broad front face now points along world -X; upper tip bevel faces (0, +0.423, +0.906);
+    # right/rear edge faces (0, -0.906, +0.423). Aim SunKey from left-front-above so the
+    # cyan-teal diamond face matches Minecraft's item shading without washing out.
     sun_data = bpy.data.lights.new("SunKey", type="SUN")
-    sun_data.energy = 2.4
+    sun_data.energy = 1.65
     sun_data.angle = math.radians(1.5)
     sun_data.color = (1.0, 0.99, 0.96)
     sun_obj = bpy.data.objects.new("SunKey", sun_data)
-    sun_dir = Vector((0.55, 0.85, -0.45)).normalized()  # light travels from (-X, -Y, +Z) -> (+X, +Y, -Z)
+    sun_dir = Vector((0.80, 0.35, -0.45)).normalized()
     sun_obj.rotation_euler = sun_dir.to_track_quat("-Z", "Y").to_euler()
     bpy.context.collection.objects.link(sun_obj)
 
     fill_data = bpy.data.lights.new("SideFill", type="AREA")
-    fill_data.energy = 10.0
+    fill_data.energy = 5.5
     fill_data.size = 4.5
     fill_data.color = (0.85, 0.92, 1.0)
     fill_obj = bpy.data.objects.new("SideFill", fill_data)
     fill_obj.location = (-2.4, -0.5, 1.6)
-    fill_dir = (Vector((0.8, 1.2, -0.5)) - fill_obj.location).normalized()
+    fill_dir = (Vector((0.63, 0.65, -0.32)) - fill_obj.location).normalized()
     fill_obj.rotation_euler = fill_dir.to_track_quat("-Z", "Y").to_euler()
     bpy.context.collection.objects.link(fill_obj)
 
 
-def setup_camera_and_render(sword: bpy.types.Object, loc: tuple[float, float, float], rot_deg: tuple[float, float, float], scale: float) -> None:
+def setup_camera_and_render(
+    sword: bpy.types.Object,
+    loc: tuple[float, float, float],
+    scale: float,
+    rot_mat: Matrix,
+) -> None:
     scene = bpy.context.scene
     cam_data = bpy.data.cameras.new("FPCamera")
     cam_data.lens_unit = "FOV"
@@ -226,15 +232,6 @@ def setup_camera_and_render(sword: bpy.types.Object, loc: tuple[float, float, fl
     scene.camera = cam_obj
 
     sword.location = Vector(loc)
-    # rot_deg = (pitch_x, roll_y, yaw_z) applied as Rz(yaw_z) @ Rx(pitch_x) @ Ry(roll_y)
-    # Positive yaw_z swings blade tip (+X, +Z) forward along +Y away from camera while
-    # turning the broad -Y face left-front toward the viewer.
-    pitch_x, roll_y, yaw_z = (math.radians(a) for a in rot_deg)
-    rot_mat = (
-        Matrix.Rotation(yaw_z, 4, "Z")
-        @ Matrix.Rotation(pitch_x, 4, "X")
-        @ Matrix.Rotation(roll_y, 4, "Y")
-    )
     sword.rotation_euler = rot_mat.to_euler("XYZ")
     sword.scale = Vector((scale, scale, scale))
 
@@ -246,8 +243,8 @@ def setup_camera_and_render(sword: bpy.types.Object, loc: tuple[float, float, fl
     scene.cycles.max_bounces = 4
     scene.cycles.diffuse_bounces = 2
     scene.cycles.glossy_bounces = 1
-    scene.render.resolution_x = 1920
-    scene.render.resolution_y = 1080
+    scene.render.resolution_x = 1902
+    scene.render.resolution_y = 1079
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
     scene.render.filter_size = 1.0
@@ -265,27 +262,35 @@ def setup_camera_and_render(sword: bpy.types.Object, loc: tuple[float, float, fl
 
 
 def main() -> None:
-    # Optional CLI overrides: locX locY locZ rotX rotY rotZ scale
+    # Optional CLI overrides: locX locY locZ pitchX rollY yawZ scale
     args = []
     if "--" in sys.argv:
         args = sys.argv[sys.argv.index("--") + 1:]
 
     if len(args) == 7:
         loc = (float(args[0]), float(args[1]), float(args[2]))
-        rot_deg = (float(args[3]), float(args[4]), float(args[5]))
+        pitch_x, roll_y, yaw_z = (math.radians(float(a)) for a in args[3:6])
+        rot_mat = (
+            Matrix.Rotation(yaw_z, 4, "Z")
+            @ Matrix.Rotation(pitch_x, 4, "X")
+            @ Matrix.Rotation(roll_y, 4, "Y")
+        )
         scale = float(args[6])
     else:
-        # Minecraft firstperson_righthand pose tuned pixel-for-pixel to Short Sword Working.png
-        # (pitch_x, roll_y, yaw_z) with zero pixel gaps (watertight welded voxel mesh).
-        loc = (1.16, 1.15, -0.49)
-        rot_deg = (18.0, -35.0, -48.0)
-        scale = 1.22
+        # Exact vanilla Minecraft ItemInHandRenderer + models/item/handheld.json
+        # firstperson_righthand transform converted to Blender coords (+X right, +Y forward, +Z up):
+        #   translation = (0.56 + 1.13/16, 0.72 - 1.13/16, -0.52 + 3.2/16)
+        #   rotation    = Rz(-90 deg) @ Ry(-25 deg)
+        #   scale       = 0.68
+        loc = (0.56 + 1.13 / 16.0, 0.72 - 1.13 / 16.0, -0.52 + 3.2 / 16.0)
+        rot_mat = Matrix.Rotation(math.radians(-90.0), 4, "Z") @ Matrix.Rotation(math.radians(-25.0), 4, "Y")
+        scale = 0.68
 
     clear_scene()
     sword = build_zero_gap_diamond_sword(ICON16_PATH, DILATED_TEX)
     build_backdrop()
     setup_lighting()
-    setup_camera_and_render(sword, loc, rot_deg, scale)
+    setup_camera_and_render(sword, loc, scale, rot_mat)
 
 
 if __name__ == "__main__":
