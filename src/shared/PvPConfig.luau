@@ -49,7 +49,7 @@ PvPConfig.ITEMS = {
 		knockback = 24,
 		reach = 11.5,
 		meshName = "diamond_sword",
-		iconKey = "diamond_sword",
+		iconKey = "diamond_sword_icon",
 		maxStack = 1,
 		desc = "Fast diagonal slash • 7 DMG • RMB Block",
 	},

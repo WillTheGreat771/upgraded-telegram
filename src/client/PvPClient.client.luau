@@ -46,15 +46,16 @@ local hungerRow = statusArea:WaitForChild("HungerRow") :: Frame
 local xpBarBg = statusArea:WaitForChild("XPBarBg") :: ImageLabel
 local xpBarFill = xpBarBg:WaitForChild("XPBarFill") :: Frame
 local xpLevelLbl = statusArea:WaitForChild("XPLevelLabel") :: TextLabel
-local hotbarBar = bottomRoot:WaitForChild("HotbarBar") :: ImageLabel
-local selectionFrame = hotbarBar:WaitForChild("SelectionFrame") :: ImageLabel
-local offhandSlot = bottomRoot:WaitForChild("OffhandSlot") :: ImageLabel
+local hotbarBar = bottomRoot:WaitForChild("HotbarBar") :: Frame
+local selectionFrame = hotbarBar:WaitForChild("SelectionFrame") :: Frame
+local offhandSlot = bottomRoot:WaitForChild("OffhandSlot") :: Frame
 
 local invPanel = hud:WaitForChild("InventoryPanel") :: Frame
 local headerBar = invPanel:WaitForChild("HeaderBar") :: Frame
 local pvpToggleBtn = headerBar:WaitForChild("PvPToggleBtn") :: TextButton
 local closeBtn = headerBar:WaitForChild("CloseBtn") :: TextButton
 local topRow = invPanel:WaitForChild("TopRow") :: Frame
+local armorCol = topRow:WaitForChild("ArmorColumn") :: Frame
 local playerCard = topRow:WaitForChild("PlayerCard") :: Frame
 local avatarThumb = playerCard:WaitForChild("AvatarThumb") :: ImageLabel
 local playerNameLbl = playerCard:WaitForChild("PlayerNameLabel") :: TextLabel
@@ -101,6 +102,7 @@ local state = {
 
 local isInvOpen = false
 local heldPick: { kind: string, idx: number, entry: SlotEntry }? = nil
+local selectedInvSlot: { kind: string, idx: number }? = nil
 local lastAttackTime = 0
 local attackCooldownDur = 0.48
 local isHoldingRMB = false
@@ -161,9 +163,42 @@ local function setSlotVisual(btnOrFrame: Instance, entry: SlotEntry?)
 	end
 end
 
+local function setSlotSelectedVisual(btn: Instance?, selected: boolean)
+	if not btn then return end
+	local sel = btn:FindFirstChild("SelectionHighlight") :: GuiObject?
+	if sel then
+		sel.Visible = selected
+	end
+	local inner = btn:FindFirstChild("InnerTint") :: GuiObject?
+	if inner then
+		inner.Visible = selected
+	end
+end
+
+local ARMOR_SLOTS = { "ArmorSlot_Helmet", "ArmorSlot_Chestplate", "ArmorSlot_Leggings", "ArmorSlot_Boots" }
+
+local function updateInvSelectionHighlights()
+	local target = heldPick or selectedInvSlot
+	for i = 1, 27 do
+		local btn = mainGrid:FindFirstChild("InvSlot_" .. i)
+		local isSel = (target ~= nil and target.kind == "backpack" and target.idx == i)
+		setSlotSelectedVisual(btn, isSel)
+	end
+	for i = 1, 9 do
+		local btn = hbGrid:FindFirstChild("HotbarInvSlot_" .. i)
+		local isSel = (target ~= nil and target.kind == "hotbar" and target.idx == i)
+		setSlotSelectedVisual(btn, isSel)
+	end
+	setSlotSelectedVisual(offhandInvSlot, target ~= nil and target.kind == "offhand")
+	for i, slotName in ipairs(ARMOR_SLOTS) do
+		local btn = armorCol:FindFirstChild(slotName)
+		setSlotSelectedVisual(btn, target ~= nil and target.kind == "armor" and target.idx == i)
+	end
+end
+
 local function refreshUI()
 	-- Selection frame
-	selectionFrame.Position = UDim2.fromOffset(-3 + (state.activeSlot - 1) * 60, -3)
+	selectionFrame.Position = UDim2.fromOffset((state.activeSlot - 1) * 60, 0)
 
 	-- Hotbar + Inventory Hotbar mirror
 	for i = 1, 9 do
@@ -259,20 +294,26 @@ local function refreshUI()
 
 	-- PvP Toggle Button & Stats
 	pvpToggleBtn.Text = state.pvpEnabled and "PvP: ON" or "PvP: OFF"
-	pvpToggleBtn.BackgroundColor3 = state.pvpEnabled and Color3.fromRGB(46, 168, 94) or Color3.fromRGB(168, 52, 56)
+	pvpToggleBtn.BackgroundColor3 = state.pvpEnabled and Color3.fromRGB(46, 148, 86) or Color3.fromRGB(168, 52, 56)
 	statsLbl.Text = string.format(
 		"HP: %.0f/%d\nArmor: %d/20\nKills: %d\nLevel: %d",
 		state.hp, state.maxHp, state.armor, state.kills, state.level
 	)
+	updateInvSelectionHighlights()
 end
 
 local function setInventoryOpen(open: boolean)
 	isInvOpen = open
 	invPanel.Visible = open
-	if not open then
+	if open then
+		selectedInvSlot = { kind = "hotbar", idx = state.activeSlot }
+		updateInvSelectionHighlights()
+	else
 		heldPick = nil
+		selectedInvSlot = nil
 		cursorItem.Visible = false
 		tooltip.Visible = false
+		updateInvSelectionHighlights()
 	end
 	player:SetAttribute("PvPInventoryOpen", open)
 end
@@ -288,14 +329,23 @@ end
 
 local function onSlotClicked(kind: string, idx: number)
 	if not isInvOpen then return end
+	if kind == "armor" then
+		heldPick = nil
+		cursorItem.Visible = false
+		selectedInvSlot = { kind = kind, idx = idx }
+		updateInvSelectionHighlights()
+		return
+	end
 	if not heldPick then
 		local entry = getEntryAt(kind, idx)
+		selectedInvSlot = { kind = kind, idx = idx }
 		if entry then
 			heldPick = { kind = kind, idx = idx, entry = entry }
 			local def = PvPConfig.ITEMS[entry.id]
 			cursorItem.Image = (def and texIds[def.iconKey]) or ""
 			cursorItem.Visible = (cursorItem.Image ~= "")
 		end
+		updateInvSelectionHighlights()
 	else
 		if not (heldPick.kind == kind and heldPick.idx == idx) then
 			SwapSlotsRequest:FireServer(heldPick.kind, heldPick.idx, kind, idx)
@@ -311,16 +361,20 @@ local function onSlotClicked(kind: string, idx: number)
 			refreshUI()
 		end
 		heldPick = nil
+		selectedInvSlot = { kind = kind, idx = idx }
 		cursorItem.Visible = false
+		updateInvSelectionHighlights()
 	end
 end
 
 local function wireInvSlot(btn: TextButton, kind: string, idx: number)
+	local hoverTint = btn:FindFirstChild("HoverTint") :: GuiObject?
 	btn.MouseButton1Click:Connect(function()
 		onSlotClicked(kind, idx)
 	end)
 	btn.MouseEnter:Connect(function()
 		if not isInvOpen then return end
+		if hoverTint then hoverTint.Visible = true end
 		local entry = getEntryAt(kind, idx)
 		local def = entry and PvPConfig.ITEMS[entry.id]
 		if def then
@@ -332,6 +386,7 @@ local function wireInvSlot(btn: TextButton, kind: string, idx: number)
 		end
 	end)
 	btn.MouseLeave:Connect(function()
+		if hoverTint then hoverTint.Visible = false end
 		tooltip.Visible = false
 	end)
 end
@@ -354,6 +409,12 @@ for i = 1, 9 do
 			SelectSlotRequest:FireServer(i)
 			refreshUI()
 		end)
+	end
+end
+for i, slotName in ipairs(ARMOR_SLOTS) do
+	local btn = armorCol:FindFirstChild(slotName)
+	if btn and btn:IsA("TextButton") then
+		wireInvSlot(btn, "armor", i)
 	end
 end
 wireInvSlot(offhandInvSlot, "offhand", 0)

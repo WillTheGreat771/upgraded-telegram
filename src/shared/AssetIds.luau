@@ -72,6 +72,7 @@ local AssetIds = {
 	},
 	PvPTextures = {
 		diamond_sword = "rbxassetid://119528575288681",
+		diamond_sword_icon = "rbxassetid://70501566836126",
 		netherite_sword = "rbxassetid://103521943356036",
 		iron_sword = "rbxassetid://119028749434560",
 		diamond_axe = "rbxassetid://105780008728637",

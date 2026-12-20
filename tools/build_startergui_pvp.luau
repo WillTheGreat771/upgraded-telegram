@@ -46,9 +46,87 @@ local function makeStroke(parent: Instance, color: Color3, thick: number, trans:
 	st.Color = color
 	st.Thickness = thick
 	st.Transparency = trans or 0
+	st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	st.LineJoinMode = Enum.LineJoinMode.Miter
 	st.Parent = parent
 	return st
 end
+
+local function makeTextStroke(parent: Instance, color: Color3, thick: number, trans: number?): UIStroke
+	local st = Instance.new("UIStroke")
+	st.Color = color
+	st.Thickness = thick
+	st.Transparency = trans or 0
+	st.Parent = parent
+	return st
+end
+
+-- Helper: crisp flat 90-degree Minecraft 3D pixel bevel borders (no rounded corners)
+local function addBevel(parent: Instance, topLeftCol: Color3, botRightCol: Color3, thick: number, z: number)
+	local bTop = Instance.new("Frame")
+	bTop.Name = "BevelTop"
+	bTop.BackgroundColor3 = topLeftCol
+	bTop.BorderSizePixel = 0
+	bTop.Size = UDim2.new(1, 0, 0, thick)
+	bTop.Position = UDim2.new(0, 0, 0, 0)
+	bTop.ZIndex = z
+	bTop.Parent = parent
+
+	local bLeft = Instance.new("Frame")
+	bLeft.Name = "BevelLeft"
+	bLeft.BackgroundColor3 = topLeftCol
+	bLeft.BorderSizePixel = 0
+	bLeft.Size = UDim2.new(0, thick, 1, 0)
+	bLeft.Position = UDim2.new(0, 0, 0, 0)
+	bLeft.ZIndex = z
+	bLeft.Parent = parent
+
+	local bBot = Instance.new("Frame")
+	bBot.Name = "BevelBottom"
+	bBot.BackgroundColor3 = botRightCol
+	bBot.BorderSizePixel = 0
+	bBot.Size = UDim2.new(1, 0, 0, thick)
+	bBot.Position = UDim2.new(0, 0, 1, -thick)
+	bBot.ZIndex = z
+	bBot.Parent = parent
+
+	local bRight = Instance.new("Frame")
+	bRight.Name = "BevelRight"
+	bRight.BackgroundColor3 = botRightCol
+	bRight.BorderSizePixel = 0
+	bRight.Size = UDim2.new(0, thick, 1, 0)
+	bRight.Position = UDim2.new(1, -thick, 0, 0)
+	bRight.ZIndex = z
+	bRight.Parent = parent
+end
+
+-- Helper: crisp lighter-gray beveled selection highlight frame matching dark-mode MC UI reference
+local function makeSelectionFrame(parent: Instance, name: string, size: UDim2, pos: UDim2, thick: number, z: number, visible: boolean): Frame
+	local sf = Instance.new("Frame")
+	sf.Name = name
+	sf.Size = size
+	sf.Position = pos
+	sf.BackgroundTransparency = 1
+	sf.BorderSizePixel = 0
+	sf.ZIndex = z
+	sf.Visible = visible
+	makeStroke(sf, Color3.fromRGB(0, 0, 0), 2, 0)
+	addBevel(sf, Color3.fromRGB(204, 204, 204), Color3.fromRGB(154, 154, 154), thick, z)
+	sf.Parent = parent
+	return sf
+end
+
+-- Exact dark-mode Minecraft palette sampled from user reference
+local MC_PANEL_BG = Color3.fromRGB(83, 83, 83)        -- #535353
+local MC_HEADER_BG = Color3.fromRGB(74, 74, 74)       -- #4A4A4A
+local MC_SLOT_BG = Color3.fromRGB(51, 51, 51)         -- #333333
+local MC_BEVEL_DARK = Color3.fromRGB(22, 22, 22)      -- #161616 (top-left recessed shadow)
+local MC_BEVEL_LIGHT = Color3.fromRGB(107, 107, 107)  -- #6B6B6B (bottom-right recessed highlight)
+local MC_PANEL_LIGHT = Color3.fromRGB(125, 125, 125)  -- #7D7D7D (raised panel top-left)
+local MC_PANEL_DARK = Color3.fromRGB(38, 38, 38)      -- #262626 (raised panel bottom-right)
+local MC_PLAYER_BG = Color3.fromRGB(12, 12, 12)       -- #0C0C0C
+local MC_OFFHAND_BG = Color3.fromRGB(72, 72, 72)      -- #484848
+local MC_BLACK = Color3.fromRGB(0, 0, 0)              -- #000000
 
 -- ============================================================================
 -- 1. Crosshair + Attack Cooldown Bar
@@ -108,7 +186,7 @@ itemNameLbl.TextSize = 16
 itemNameLbl.TextColor3 = Color3.fromRGB(255, 255, 255)
 itemNameLbl.Text = "Diamond Sword"
 itemNameLbl.ZIndex = 6
-makeStroke(itemNameLbl, Color3.fromRGB(0, 0, 0), 1.6, 0.2)
+makeTextStroke(itemNameLbl, MC_BLACK, 1.6, 0.2)
 itemNameLbl.Parent = bottomRoot
 
 -- StatusArea (ArmorRow, HeartsRow, HungerRow, XPBar, XPLevelLabel)
@@ -247,36 +325,39 @@ xpLevelLbl.TextSize = 20
 xpLevelLbl.TextColor3 = Color3.fromRGB(128, 255, 32)
 xpLevelLbl.Text = "1"
 xpLevelLbl.ZIndex = 10
-makeStroke(xpLevelLbl, Color3.fromRGB(0, 0, 0), 2.0, 0)
+makeTextStroke(xpLevelLbl, MC_BLACK, 2.0, 0)
 xpLevelLbl.Parent = statusArea
 
--- Hotbar (546x66, exact 9-slot spacing matching hotbar.png 182x22 @ 3x)
-local hotbar = makePixelImg(
-	bottomRoot,
-	"HotbarBar",
-	hudIds.Hotbar or "",
-	UDim2.fromOffset(546, 66),
-	UDim2.fromOffset(0, 68),
-	5
-)
+-- Hotbar (546x66, crisp flat dark-mode Minecraft beveled frame)
+local hotbar = Instance.new("Frame")
+hotbar.Name = "HotbarBar"
+hotbar.BackgroundColor3 = MC_PANEL_BG
+hotbar.BorderSizePixel = 0
+hotbar.Size = UDim2.fromOffset(546, 66)
+hotbar.Position = UDim2.fromOffset(0, 68)
+hotbar.ZIndex = 5
+makeStroke(hotbar, MC_BLACK, 2, 0)
+addBevel(hotbar, MC_PANEL_LIGHT, MC_PANEL_DARK, 2, 5)
+hotbar.Parent = bottomRoot
 
 local defaultHotbar = PvPConfig.DEFAULT_HOTBAR
 for i = 1, 9 do
 	local slotBtn = Instance.new("TextButton")
 	slotBtn.Name = "Slot_" .. i
-	slotBtn.BackgroundTransparency = 1
+	slotBtn.BackgroundColor3 = MC_SLOT_BG
 	slotBtn.BorderSizePixel = 0
 	slotBtn.AutoButtonColor = false
 	slotBtn.Text = ""
 	slotBtn.Size = UDim2.fromOffset(60, 60)
 	slotBtn.Position = UDim2.fromOffset(3 + (i - 1) * 60, 3)
 	slotBtn.ZIndex = 7
+	addBevel(slotBtn, MC_BEVEL_DARK, MC_BEVEL_LIGHT, 2, 7)
 	slotBtn.Parent = hotbar
 
 	local entry = defaultHotbar[i]
 	local def = entry and PvPConfig.ITEMS[entry.id]
 	local iconId = (def and texIds[def.iconKey]) or ""
-	local icon = makePixelImg(slotBtn, "Icon", iconId, UDim2.fromOffset(44, 44), UDim2.fromOffset(8, 8), 8)
+	local icon = makePixelImg(slotBtn, "Icon", iconId, UDim2.fromOffset(44, 44), UDim2.fromOffset(8, 8), 9)
 	icon.Visible = (iconId ~= "")
 
 	local countLbl = Instance.new("TextLabel")
@@ -290,8 +371,8 @@ for i = 1, 9 do
 	countLbl.TextXAlignment = Enum.TextXAlignment.Right
 	countLbl.TextColor3 = Color3.fromRGB(255, 255, 255)
 	countLbl.Text = (entry and entry.count > 1) and tostring(entry.count) or ""
-	countLbl.ZIndex = 9
-	makeStroke(countLbl, Color3.fromRGB(0, 0, 0), 1.6, 0)
+	countLbl.ZIndex = 10
+	makeTextStroke(countLbl, MC_BLACK, 1.6, 0)
 	countLbl.Parent = slotBtn
 
 	local keyLbl = Instance.new("TextLabel")
@@ -305,35 +386,46 @@ for i = 1, 9 do
 	keyLbl.TextColor3 = Color3.fromRGB(205, 214, 228)
 	keyLbl.TextTransparency = 0.45
 	keyLbl.Text = tostring(i)
-	keyLbl.ZIndex = 9
+	keyLbl.ZIndex = 10
 	keyLbl.Parent = slotBtn
 end
 
--- Selection Highlight (72x69 cyan Deproved frame positioned over Slot 1)
-local selFrame = makePixelImg(
+-- Selection Highlight (66x66 crisp light-gray beveled square matching dark-mode MC UI reference)
+local selFrame = makeSelectionFrame(
 	hotbar,
 	"SelectionFrame",
-	hudIds.HotbarSelect or "",
-	UDim2.fromOffset(72, 69),
-	UDim2.fromOffset(-3, -3),
-	10
+	UDim2.fromOffset(66, 66),
+	UDim2.fromOffset(0, 0),
+	4,
+	12,
+	true
 )
-selFrame.ZIndex = 6
 
 -- Offhand Slot (left of Hotbar, empty by default; press F to swap any item here)
-local offhandSlot = makePixelImg(
-	bottomRoot,
-	"OffhandSlot",
-	hudIds.HotbarOffhand or "",
-	UDim2.fromOffset(66, 66),
-	UDim2.fromOffset(-78, 68),
-	5
-)
-offhandSlot.ScaleType = Enum.ScaleType.Stretch
+local offhandSlot = Instance.new("Frame")
+offhandSlot.Name = "OffhandSlot"
+offhandSlot.BackgroundColor3 = MC_PANEL_BG
+offhandSlot.BorderSizePixel = 0
+offhandSlot.Size = UDim2.fromOffset(66, 66)
+offhandSlot.Position = UDim2.fromOffset(-78, 68)
+offhandSlot.ZIndex = 5
+makeStroke(offhandSlot, MC_BLACK, 2, 0)
+addBevel(offhandSlot, MC_PANEL_LIGHT, MC_PANEL_DARK, 2, 5)
+offhandSlot.Parent = bottomRoot
+
+local offInner = Instance.new("Frame")
+offInner.Name = "InnerBox"
+offInner.BackgroundColor3 = MC_SLOT_BG
+offInner.BorderSizePixel = 0
+offInner.Size = UDim2.fromOffset(58, 58)
+offInner.Position = UDim2.fromOffset(4, 4)
+offInner.ZIndex = 6
+addBevel(offInner, MC_BEVEL_DARK, MC_BEVEL_LIGHT, 2, 6)
+offInner.Parent = offhandSlot
 
 local offhandDef = PvPConfig.DEFAULT_OFFHAND and PvPConfig.ITEMS[PvPConfig.DEFAULT_OFFHAND.id]
 local offhandIconId = (offhandDef and texIds[offhandDef.iconKey]) or ""
-local offIcon = makePixelImg(offhandSlot, "Icon", offhandIconId, UDim2.fromOffset(44, 44), UDim2.fromOffset(11, 11), 7)
+local offIcon = makePixelImg(offhandSlot, "Icon", offhandIconId, UDim2.fromOffset(44, 44), UDim2.fromOffset(11, 11), 8)
 offIcon.Visible = (offhandIconId ~= "")
 
 local offKey = Instance.new("TextLabel")
@@ -345,105 +437,135 @@ offKey.Font = Enum.Font.Code
 offKey.TextSize = 10
 offKey.TextColor3 = Color3.fromRGB(210, 225, 240)
 offKey.Text = "F"
-offKey.ZIndex = 8
-makeStroke(offKey, Color3.fromRGB(0, 0, 0), 1.4, 0)
+offKey.ZIndex = 9
+makeTextStroke(offKey, MC_BLACK, 1.4, 0)
 offKey.Parent = offhandSlot
 
 -- ============================================================================
--- 3. InventoryPanel (Sleek Dark Deproved Theme, Hidden at Start, Toggle 'E')
+-- 3. InventoryPanel (Flat Dark-Mode Minecraft Theme, Hidden at Start, Toggle 'E')
 -- ============================================================================
 local invPanel = Instance.new("Frame")
 invPanel.Name = "InventoryPanel"
 invPanel.AnchorPoint = Vector2.new(0.5, 0.5)
 invPanel.Position = UDim2.fromScale(0.5, 0.5)
-invPanel.Size = UDim2.fromOffset(564, 456)
-invPanel.BackgroundColor3 = Color3.fromRGB(22, 24, 30)
+invPanel.Size = UDim2.fromOffset(526, 444)
+invPanel.BackgroundColor3 = MC_PANEL_BG
 invPanel.BorderSizePixel = 0
 invPanel.Visible = false
 invPanel.ZIndex = 20
 invPanel.Parent = gui
 
-local invCorner = Instance.new("UICorner")
-invCorner.CornerRadius = UDim.new(0, 6)
-invCorner.Parent = invPanel
-makeStroke(invPanel, Color3.fromRGB(78, 92, 118), 2, 0)
+makeStroke(invPanel, MC_BLACK, 2, 0)
+addBevel(invPanel, MC_PANEL_LIGHT, MC_PANEL_DARK, 2, 20)
 
 -- HeaderBar
 local header = Instance.new("Frame")
 header.Name = "HeaderBar"
-header.Size = UDim2.new(1, 0, 0, 46)
-header.BackgroundColor3 = Color3.fromRGB(16, 18, 24)
+header.Size = UDim2.new(1, -4, 0, 44)
+header.Position = UDim2.fromOffset(2, 2)
+header.BackgroundColor3 = MC_HEADER_BG
 header.BorderSizePixel = 0
 header.ZIndex = 21
 header.Parent = invPanel
-local hCorner = Instance.new("UICorner")
-hCorner.CornerRadius = UDim.new(0, 6)
-hCorner.Parent = header
 
-makePixelImg(header, "DeprovedIcon", hudIds.DeprovedBadge or "", UDim2.fromOffset(30, 30), UDim2.fromOffset(12, 8), 22)
+local headerDiv = Instance.new("Frame")
+headerDiv.Name = "Divider"
+headerDiv.Size = UDim2.new(1, 0, 0, 2)
+headerDiv.Position = UDim2.new(0, 0, 1, -2)
+headerDiv.BackgroundColor3 = MC_PANEL_DARK
+headerDiv.BorderSizePixel = 0
+headerDiv.ZIndex = 22
+headerDiv.Parent = header
+
+makePixelImg(header, "DeprovedIcon", hudIds.DeprovedBadge or "", UDim2.fromOffset(28, 28), UDim2.fromOffset(12, 7), 22)
 
 local titleLbl = Instance.new("TextLabel")
 titleLbl.Name = "TitleLabel"
-titleLbl.Position = UDim2.fromOffset(50, 0)
-titleLbl.Size = UDim2.fromOffset(240, 46)
+titleLbl.Position = UDim2.fromOffset(48, 0)
+titleLbl.Size = UDim2.fromOffset(220, 42)
 titleLbl.BackgroundTransparency = 1
 titleLbl.Font = Enum.Font.GothamBlack
 titleLbl.TextSize = 18
 titleLbl.TextXAlignment = Enum.TextXAlignment.Left
-titleLbl.TextColor3 = Color3.fromRGB(240, 246, 255)
-titleLbl.Text = "Deproved Inventory"
+titleLbl.TextColor3 = Color3.fromRGB(240, 240, 240)
+titleLbl.Text = "Inventory"
 titleLbl.ZIndex = 22
+makeTextStroke(titleLbl, MC_BLACK, 1.4, 0.25)
 titleLbl.Parent = header
 
 local pvpBtn = Instance.new("TextButton")
 pvpBtn.Name = "PvPToggleBtn"
 pvpBtn.AnchorPoint = Vector2.new(1, 0.5)
-pvpBtn.Position = UDim2.new(1, -54, 0.5, 0)
-pvpBtn.Size = UDim2.fromOffset(104, 28)
-pvpBtn.BackgroundColor3 = Color3.fromRGB(46, 168, 94)
+pvpBtn.Position = UDim2.new(1, -50, 0.5, -1)
+pvpBtn.Size = UDim2.fromOffset(96, 26)
+pvpBtn.BackgroundColor3 = Color3.fromRGB(46, 148, 86)
 pvpBtn.BorderSizePixel = 0
+pvpBtn.AutoButtonColor = false
 pvpBtn.Font = Enum.Font.GothamBold
-pvpBtn.TextSize = 13
+pvpBtn.TextSize = 12
 pvpBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 pvpBtn.Text = "PvP: ON"
 pvpBtn.ZIndex = 22
-local pbCorner = Instance.new("UICorner")
-pbCorner.CornerRadius = UDim.new(0, 5)
-pbCorner.Parent = pvpBtn
+makeStroke(pvpBtn, MC_BLACK, 1.5, 0)
+addBevel(pvpBtn, Color3.fromRGB(96, 198, 132), Color3.fromRGB(24, 92, 50), 2, 22)
 pvpBtn.Parent = header
 
 local closeBtn = Instance.new("TextButton")
 closeBtn.Name = "CloseBtn"
 closeBtn.AnchorPoint = Vector2.new(1, 0.5)
-closeBtn.Position = UDim2.new(1, -12, 0.5, 0)
-closeBtn.Size = UDim2.fromOffset(32, 28)
-closeBtn.BackgroundColor3 = Color3.fromRGB(42, 46, 58)
+closeBtn.Position = UDim2.new(1, -10, 0.5, -1)
+closeBtn.Size = UDim2.fromOffset(30, 26)
+closeBtn.BackgroundColor3 = MC_SLOT_BG
 closeBtn.BorderSizePixel = 0
+closeBtn.AutoButtonColor = false
 closeBtn.Font = Enum.Font.GothamBold
-closeBtn.TextSize = 14
-closeBtn.TextColor3 = Color3.fromRGB(220, 228, 242)
+closeBtn.TextSize = 13
+closeBtn.TextColor3 = Color3.fromRGB(230, 230, 230)
 closeBtn.Text = "X"
 closeBtn.ZIndex = 22
-local cbCorner = Instance.new("UICorner")
-cbCorner.CornerRadius = UDim.new(0, 5)
-cbCorner.Parent = closeBtn
+makeStroke(closeBtn, MC_BLACK, 1.5, 0)
+addBevel(closeBtn, MC_BEVEL_LIGHT, MC_BEVEL_DARK, 2, 22)
 closeBtn.Parent = header
 
--- Helper to create a crisp Minecraft-style inventory slot button
+-- Helper to create a crisp flat dark-mode Minecraft recessed slot button with lighter SelectionHighlight frame
 local function makeInvSlot(parent: Instance, name: string, pos: UDim2, iconId: string?, countText: string?): TextButton
 	local btn = Instance.new("TextButton")
 	btn.Name = name
 	btn.Size = UDim2.fromOffset(54, 54)
 	btn.Position = pos
-	btn.BackgroundColor3 = Color3.fromRGB(36, 40, 50)
+	btn.BackgroundColor3 = MC_SLOT_BG
 	btn.BorderSizePixel = 0
-	btn.AutoButtonColor = true
+	btn.AutoButtonColor = false
 	btn.Text = ""
 	btn.ZIndex = 22
-	makeStroke(btn, Color3.fromRGB(68, 76, 96), 1.5, 0)
+	addBevel(btn, MC_BEVEL_DARK, MC_BEVEL_LIGHT, 2, 23)
 	btn.Parent = parent
 
-	local ic = makePixelImg(btn, "Icon", iconId or "", UDim2.fromOffset(40, 40), UDim2.fromOffset(7, 7), 23)
+	-- Subtle inner lighten fill when hovered
+	local hoverTint = Instance.new("Frame")
+	hoverTint.Name = "HoverTint"
+	hoverTint.Size = UDim2.new(1, -4, 1, -4)
+	hoverTint.Position = UDim2.fromOffset(2, 2)
+	hoverTint.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	hoverTint.BackgroundTransparency = 0.88
+	hoverTint.BorderSizePixel = 0
+	hoverTint.Visible = false
+	hoverTint.ZIndex = 24
+	hoverTint.Parent = btn
+
+	-- Subtle inner lighter tint when selected
+	local innerTint = Instance.new("Frame")
+	innerTint.Name = "InnerTint"
+	innerTint.Size = UDim2.new(1, -10, 1, -10)
+	innerTint.Position = UDim2.fromOffset(5, 5)
+	innerTint.BackgroundColor3 = Color3.fromRGB(190, 190, 190)
+	innerTint.BackgroundTransparency = 0.82
+	innerTint.BorderSizePixel = 0
+	innerTint.Visible = false
+	innerTint.ZIndex = 24
+	innerTint.Parent = btn
+
+	local ic = makePixelImg(btn, "Icon", iconId or "", UDim2.fromOffset(40, 40), UDim2.fromOffset(7, 7), 25)
 	ic.Visible = (iconId ~= nil and iconId ~= "")
 
 	local ct = Instance.new("TextLabel")
@@ -457,9 +579,20 @@ local function makeInvSlot(parent: Instance, name: string, pos: UDim2, iconId: s
 	ct.TextXAlignment = Enum.TextXAlignment.Right
 	ct.TextColor3 = Color3.fromRGB(255, 255, 255)
 	ct.Text = countText or ""
-	ct.ZIndex = 24
-	makeStroke(ct, Color3.fromRGB(0, 0, 0), 1.4, 0)
+	ct.ZIndex = 26
+	makeTextStroke(ct, MC_BLACK, 1.4, 0)
 	ct.Parent = btn
+
+	-- Lighter-shade outer highlight frame around selected slot (hidden until selected)
+	makeSelectionFrame(
+		btn,
+		"SelectionHighlight",
+		UDim2.new(1, 6, 1, 6),
+		UDim2.fromOffset(-3, -3),
+		3,
+		30,
+		false
+	)
 
 	return btn
 end
@@ -467,22 +600,23 @@ end
 -- TopRow (ArmorColumn + PlayerCard + OffhandContainer)
 local topRow = Instance.new("Frame")
 topRow.Name = "TopRow"
-topRow.Position = UDim2.fromOffset(18, 56)
-topRow.Size = UDim2.fromOffset(528, 138)
+topRow.Position = UDim2.fromOffset(20, 56)
+topRow.Size = UDim2.fromOffset(486, 128)
 topRow.BackgroundTransparency = 1
 topRow.ZIndex = 21
 topRow.Parent = invPanel
 
 local armorCol = Instance.new("Frame")
 armorCol.Name = "ArmorColumn"
-armorCol.Size = UDim2.fromOffset(118, 138)
+armorCol.Size = UDim2.fromOffset(108, 108)
+armorCol.Position = UDim2.fromOffset(0, 6)
 armorCol.BackgroundTransparency = 1
 armorCol.ZIndex = 21
 armorCol.Parent = topRow
 
 local armorGrid = Instance.new("UIGridLayout")
 armorGrid.CellSize = UDim2.fromOffset(54, 54)
-armorGrid.CellPadding = UDim2.fromOffset(8, 10)
+armorGrid.CellPadding = UDim2.fromOffset(0, 0)
 armorGrid.SortOrder = Enum.SortOrder.LayoutOrder
 armorGrid.Parent = armorCol
 
@@ -491,113 +625,105 @@ makeInvSlot(armorCol, "ArmorSlot_Chestplate", UDim2.new(), texIds.diamond_chestp
 makeInvSlot(armorCol, "ArmorSlot_Leggings", UDim2.new(), texIds.diamond_leggings, "")
 makeInvSlot(armorCol, "ArmorSlot_Boots", UDim2.new(), texIds.diamond_boots, "")
 
--- PlayerCard
+-- PlayerCard (recessed dark card matching MC inventory reference)
 local playerCard = Instance.new("Frame")
 playerCard.Name = "PlayerCard"
-playerCard.Position = UDim2.fromOffset(130, 0)
-playerCard.Size = UDim2.fromOffset(224, 122)
-playerCard.BackgroundColor3 = Color3.fromRGB(14, 16, 22)
+playerCard.Position = UDim2.fromOffset(118, 6)
+playerCard.Size = UDim2.fromOffset(208, 112)
+playerCard.BackgroundColor3 = MC_PLAYER_BG
 playerCard.BorderSizePixel = 0
 playerCard.ZIndex = 21
-local pcCorner = Instance.new("UICorner")
-pcCorner.CornerRadius = UDim.new(0, 5)
-pcCorner.Parent = playerCard
-makeStroke(playerCard, Color3.fromRGB(64, 76, 98), 1.5, 0)
+addBevel(playerCard, MC_BEVEL_DARK, MC_BEVEL_LIGHT, 2, 22)
 playerCard.Parent = topRow
 
 local avatarImg = Instance.new("ImageLabel")
 avatarImg.Name = "AvatarThumb"
-avatarImg.Size = UDim2.fromOffset(78, 78)
-avatarImg.Position = UDim2.fromOffset(12, 22)
-avatarImg.BackgroundColor3 = Color3.fromRGB(26, 30, 40)
+avatarImg.Size = UDim2.fromOffset(72, 72)
+avatarImg.Position = UDim2.fromOffset(12, 20)
+avatarImg.BackgroundColor3 = Color3.fromRGB(26, 26, 26)
 avatarImg.BorderSizePixel = 0
 avatarImg.Image = ""
 avatarImg.ZIndex = 22
-local avCorner = Instance.new("UICorner")
-avCorner.CornerRadius = UDim.new(0, 5)
-avCorner.Parent = avatarImg
+addBevel(avatarImg, MC_BEVEL_DARK, MC_BEVEL_LIGHT, 2, 23)
 avatarImg.Parent = playerCard
 
 local pName = Instance.new("TextLabel")
 pName.Name = "PlayerNameLabel"
-pName.Position = UDim2.fromOffset(100, 14)
-pName.Size = UDim2.fromOffset(116, 22)
+pName.Position = UDim2.fromOffset(94, 12)
+pName.Size = UDim2.fromOffset(106, 20)
 pName.BackgroundTransparency = 1
 pName.Font = Enum.Font.GothamBold
-pName.TextSize = 14
+pName.TextSize = 13
 pName.TextXAlignment = Enum.TextXAlignment.Left
-pName.TextColor3 = Color3.fromRGB(240, 246, 255)
+pName.TextColor3 = Color3.fromRGB(240, 240, 240)
 pName.Text = "Player"
 pName.ZIndex = 22
 pName.Parent = playerCard
 
 local pStats = Instance.new("TextLabel")
 pStats.Name = "StatsLabel"
-pStats.Position = UDim2.fromOffset(100, 38)
-pStats.Size = UDim2.fromOffset(116, 74)
+pStats.Position = UDim2.fromOffset(94, 34)
+pStats.Size = UDim2.fromOffset(106, 70)
 pStats.BackgroundTransparency = 1
 pStats.Font = Enum.Font.Code
-pStats.TextSize = 12
+pStats.TextSize = 11
 pStats.TextXAlignment = Enum.TextXAlignment.Left
 pStats.TextYAlignment = Enum.TextYAlignment.Top
-pStats.TextColor3 = Color3.fromRGB(168, 198, 224)
+pStats.TextColor3 = Color3.fromRGB(190, 198, 208)
 pStats.Text = "HP: 20/20\nArmor: 20/20\nKills: 0\nLevel: 1"
 pStats.ZIndex = 22
 pStats.Parent = playerCard
 
--- OffhandContainer
+-- OffhandContainer (flat recessed dark gray panel)
 local offCont = Instance.new("Frame")
 offCont.Name = "OffhandContainer"
-offCont.Position = UDim2.fromOffset(368, 0)
-offCont.Size = UDim2.fromOffset(160, 122)
-offCont.BackgroundColor3 = Color3.fromRGB(18, 20, 26)
+offCont.Position = UDim2.fromOffset(336, 6)
+offCont.Size = UDim2.fromOffset(150, 112)
+offCont.BackgroundColor3 = MC_OFFHAND_BG
 offCont.BorderSizePixel = 0
 offCont.ZIndex = 21
-local ocCorner = Instance.new("UICorner")
-ocCorner.CornerRadius = UDim.new(0, 5)
-ocCorner.Parent = offCont
-makeStroke(offCont, Color3.fromRGB(64, 76, 98), 1.5, 0)
+addBevel(offCont, MC_BEVEL_DARK, MC_BEVEL_LIGHT, 2, 22)
 offCont.Parent = topRow
 
-makeInvSlot(offCont, "OffhandInvSlot", UDim2.fromOffset(12, 16), offhandIconId, "")
+makeInvSlot(offCont, "OffhandInvSlot", UDim2.fromOffset(10, 12), offhandIconId, "")
 
 local offTitle = Instance.new("TextLabel")
-offTitle.Position = UDim2.fromOffset(74, 18)
-offTitle.Size = UDim2.fromOffset(78, 24)
+offTitle.Position = UDim2.fromOffset(70, 14)
+offTitle.Size = UDim2.fromOffset(74, 24)
 offTitle.BackgroundTransparency = 1
 offTitle.Font = Enum.Font.GothamBold
-offTitle.TextSize = 12
+offTitle.TextSize = 11
 offTitle.TextXAlignment = Enum.TextXAlignment.Left
-offTitle.TextColor3 = Color3.fromRGB(130, 218, 255)
+offTitle.TextColor3 = Color3.fromRGB(230, 230, 230)
 offTitle.Text = "Offhand (F)"
 offTitle.ZIndex = 22
 offTitle.Parent = offCont
 
 local tipsLbl = Instance.new("TextLabel")
-tipsLbl.Position = UDim2.fromOffset(12, 78)
-tipsLbl.Size = UDim2.fromOffset(140, 38)
+tipsLbl.Position = UDim2.fromOffset(10, 72)
+tipsLbl.Size = UDim2.fromOffset(132, 34)
 tipsLbl.BackgroundTransparency = 1
 tipsLbl.Font = Enum.Font.Code
-tipsLbl.TextSize = 10
+tipsLbl.TextSize = 9
 tipsLbl.TextWrapped = true
 tipsLbl.TextXAlignment = Enum.TextXAlignment.Left
-tipsLbl.TextColor3 = Color3.fromRGB(154, 168, 192)
-tipsLbl.Text = "Click slots to swap\nE: Close • F: Swap\nLMB: Attack • RMB: Use"
+tipsLbl.TextColor3 = Color3.fromRGB(198, 198, 198)
+tipsLbl.Text = "Click slots to swap\nE: Close • F: Swap\nLMB: Hit • RMB: Use"
 tipsLbl.ZIndex = 22
 tipsLbl.Parent = offCont
 
--- MainGrid (9 cols x 3 rows = 27 backpack slots)
+-- MainGrid (9 cols x 3 rows = 27 flush beveled slots = 486x162)
 local mainGrid = Instance.new("Frame")
 mainGrid.Name = "MainGrid"
-mainGrid.Position = UDim2.fromOffset(18, 198)
-mainGrid.Size = UDim2.fromOffset(528, 174)
+mainGrid.Position = UDim2.fromOffset(20, 194)
+mainGrid.Size = UDim2.fromOffset(486, 162)
 mainGrid.BackgroundTransparency = 1
 mainGrid.ZIndex = 21
 mainGrid.Parent = invPanel
 
 local mgLayout = Instance.new("UIGridLayout")
 mgLayout.CellSize = UDim2.fromOffset(54, 54)
-mgLayout.CellPadding = UDim2.fromOffset(5, 5)
+mgLayout.CellPadding = UDim2.fromOffset(0, 0)
 mgLayout.FillDirectionMaxCells = 9
 mgLayout.SortOrder = Enum.SortOrder.LayoutOrder
 mgLayout.Parent = mainGrid
@@ -612,18 +738,18 @@ for i = 1, 27 do
 	sl.LayoutOrder = i
 end
 
--- HotbarGrid (9 cols x 1 row = 9 hotbar mirror slots)
+-- HotbarGrid (9 cols x 1 row = 9 flush beveled hotbar mirror slots = 486x54, 14px gap below MainGrid)
 local hbGrid = Instance.new("Frame")
 hbGrid.Name = "HotbarGrid"
-hbGrid.Position = UDim2.fromOffset(18, 384)
-hbGrid.Size = UDim2.fromOffset(528, 56)
+hbGrid.Position = UDim2.fromOffset(20, 370)
+hbGrid.Size = UDim2.fromOffset(486, 54)
 hbGrid.BackgroundTransparency = 1
 hbGrid.ZIndex = 21
 hbGrid.Parent = invPanel
 
 local hgLayout = Instance.new("UIGridLayout")
 hgLayout.CellSize = UDim2.fromOffset(54, 54)
-hgLayout.CellPadding = UDim2.fromOffset(5, 0)
+hgLayout.CellPadding = UDim2.fromOffset(0, 0)
 hgLayout.FillDirectionMaxCells = 9
 hgLayout.SortOrder = Enum.SortOrder.LayoutOrder
 hgLayout.Parent = hbGrid
