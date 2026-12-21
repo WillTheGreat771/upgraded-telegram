@@ -19,7 +19,7 @@ ARTIFACT_DIR = r"C:\Users\fashi\.gemini\antigravity\brain\f8e85607-2b06-47bf-846
 ICON16_PATH = os.path.join(ARTIFACT_DIR, "diamond_sword_inventory_icon_16x16.png")
 DILATED_TEX = os.path.join(ARTIFACT_DIR, "scratch", "diamond_sword_3d_dilated.png")
 OUT_BLEND = r"C:\Users\fashi\Documents\FFA Game Textures\build\assets\meshes\PvP_diamond_sword_v2.blend"
-OUT_RENDER = os.path.join(ARTIFACT_DIR, "blender_short_sword_fp.png")
+OUT_RENDER = os.path.join(ARTIFACT_DIR, "blender_diamond_sword_v4_fp.png")
 
 os.makedirs(os.path.dirname(OUT_BLEND), exist_ok=True)
 
@@ -190,18 +190,27 @@ def build_backdrop() -> None:
     nt.links.new(bg_cam.outputs["Background"], mix_sh.inputs[2])
     nt.links.new(mix_sh.outputs["Shader"], out_n.inputs["Surface"])
 
-    # Flat bright Minecraft grass ground plane far below
+    # Flat bright Minecraft grass ground plane far below (camera-only emission so zero green bounce hits the sword)
     bpy.ops.mesh.primitive_plane_add(size=600.0, location=(0.0, 140.0, -6.5))
     ground = bpy.context.active_object
     ground.name = "BackdropGrass"
     gm = bpy.data.materials.new("Mat_Grass")
     gm.use_nodes = True
-    gbsdf = gm.node_tree.nodes.get("Principled BSDF")
-    if gbsdf:
-        gbsdf.inputs["Base Color"].default_value = (0.28, 0.44, 0.14, 1.0)
-        gbsdf.inputs["Roughness"].default_value = 1.0
-        if "Specular IOR Level" in gbsdf.inputs:
-            gbsdf.inputs["Specular IOR Level"].default_value = 0.0
+    gnt = gm.node_tree
+    gnt.nodes.clear()
+    g_out = gnt.nodes.new("ShaderNodeOutputMaterial")
+    g_emit_cam = gnt.nodes.new("ShaderNodeEmission")
+    g_emit_cam.inputs["Color"].default_value = (0.24, 0.37, 0.13, 1.0)
+    g_emit_cam.inputs["Strength"].default_value = 1.0
+    g_emit_bounce = gnt.nodes.new("ShaderNodeEmission")
+    g_emit_bounce.inputs["Color"].default_value = (0.0, 0.0, 0.0, 1.0)
+    g_emit_bounce.inputs["Strength"].default_value = 0.0
+    g_lp = gnt.nodes.new("ShaderNodeLightPath")
+    g_mix = gnt.nodes.new("ShaderNodeMixShader")
+    gnt.links.new(g_lp.outputs["Is Camera Ray"], g_mix.inputs["Fac"])
+    gnt.links.new(g_emit_bounce.outputs["Emission"], g_mix.inputs[1])
+    gnt.links.new(g_emit_cam.outputs["Emission"], g_mix.inputs[2])
+    gnt.links.new(g_mix.outputs["Shader"], g_out.inputs["Surface"])
     ground.data.materials.append(gm)
 
 
