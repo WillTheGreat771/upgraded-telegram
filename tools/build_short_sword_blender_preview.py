@@ -129,6 +129,7 @@ def build_zero_gap_diamond_sword(mask_png: str, tex_png: str) -> bpy.types.Objec
         poly.use_smooth = False
 
     obj = bpy.data.objects.new("DiamondShortSword", mesh)
+    obj.visible_shadow = False  # never cast shadows onto background
     bpy.context.collection.objects.link(obj)
 
     mat = bpy.data.materials.new(name="Mat_DiamondShortSword")
@@ -137,9 +138,11 @@ def build_zero_gap_diamond_sword(mask_png: str, tex_png: str) -> bpy.types.Objec
     nt.nodes.clear()
     out_node = nt.nodes.new("ShaderNodeOutputMaterial")
     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
-    bsdf.inputs["Roughness"].default_value = 0.85
+    bsdf.inputs["Roughness"].default_value = 1.0
     if "Specular IOR Level" in bsdf.inputs:
-        bsdf.inputs["Specular IOR Level"].default_value = 0.12
+        bsdf.inputs["Specular IOR Level"].default_value = 0.0
+    if "Emission Strength" in bsdf.inputs:
+        bsdf.inputs["Emission Strength"].default_value = 0.0
     tex_node = nt.nodes.new("ShaderNodeTexImage")
     tex_node.image = bpy.data.images.load(tex_png)
     tex_node.image.pack()
@@ -161,7 +164,16 @@ def build_backdrop() -> None:
     nt = world.node_tree
     nt.nodes.clear()
     out_n = nt.nodes.new("ShaderNodeOutputWorld")
-    bg_n = nt.nodes.new("ShaderNodeBackground")
+    # Separate camera-visible daylight sky (0.65) from diffuse ambient illumination (0.11)
+    # so the right/extruded 3D side faces shade to deep moody #051614-#082422 with zero mint blowout.
+    bg_cam = nt.nodes.new("ShaderNodeBackground")
+    bg_cam.inputs["Strength"].default_value = 0.65
+    bg_amb = nt.nodes.new("ShaderNodeBackground")
+    bg_amb.inputs["Color"].default_value = (1.0, 1.0, 1.0, 1.0)
+    bg_amb.inputs["Strength"].default_value = 0.11
+    light_path = nt.nodes.new("ShaderNodeLightPath")
+    mix_sh = nt.nodes.new("ShaderNodeMixShader")
+
     tex_coord = nt.nodes.new("ShaderNodeTexCoord")
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     ramp = nt.nodes.new("ShaderNodeValToRGB")
@@ -169,13 +181,16 @@ def build_backdrop() -> None:
     ramp.color_ramp.elements[0].color = (0.36, 0.56, 0.88, 1.0)
     ramp.color_ramp.elements[1].position = 0.35
     ramp.color_ramp.elements[1].color = (0.48, 0.72, 1.0, 1.0)
-    bg_n.inputs["Strength"].default_value = 0.55
+
     nt.links.new(tex_coord.outputs["Generated"], sep.inputs["Vector"])
     nt.links.new(sep.outputs["Z"], ramp.inputs["Fac"])
-    nt.links.new(ramp.outputs["Color"], bg_n.inputs["Color"])
-    nt.links.new(bg_n.outputs["Background"], out_n.inputs["Surface"])
+    nt.links.new(ramp.outputs["Color"], bg_cam.inputs["Color"])
+    nt.links.new(light_path.outputs["Is Camera Ray"], mix_sh.inputs["Fac"])
+    nt.links.new(bg_amb.outputs["Background"], mix_sh.inputs[1])
+    nt.links.new(bg_cam.outputs["Background"], mix_sh.inputs[2])
+    nt.links.new(mix_sh.outputs["Shader"], out_n.inputs["Surface"])
 
-    # Flat bright Minecraft grass ground plane far below so sword casts no floating shadow onto backdrop
+    # Flat bright Minecraft grass ground plane far below
     bpy.ops.mesh.primitive_plane_add(size=600.0, location=(0.0, 140.0, -6.5))
     ground = bpy.context.active_object
     ground.name = "BackdropGrass"
@@ -183,33 +198,26 @@ def build_backdrop() -> None:
     gm.use_nodes = True
     gbsdf = gm.node_tree.nodes.get("Principled BSDF")
     if gbsdf:
-        gbsdf.inputs["Base Color"].default_value = (0.22, 0.36, 0.11, 1.0)
-        gbsdf.inputs["Roughness"].default_value = 0.95
+        gbsdf.inputs["Base Color"].default_value = (0.28, 0.44, 0.14, 1.0)
+        gbsdf.inputs["Roughness"].default_value = 1.0
+        if "Specular IOR Level" in gbsdf.inputs:
+            gbsdf.inputs["Specular IOR Level"].default_value = 0.0
     ground.data.materials.append(gm)
 
 
 def setup_lighting() -> None:
-    # Broad front face now points along world -X; upper tip bevel faces (0, +0.423, +0.906);
-    # right/rear edge faces (0, -0.906, +0.423). Aim SunKey from left-front-above so the
-    # cyan-teal diamond face matches Minecraft's item shading without washing out.
+    # Single clean directional SunKey (no SideFill washing out dark extruded side faces).
+    # Front face (-X): dot(N,L)=0.92 -> rich deep teal-cyan matching Minecraft's item shading.
+    # Top bevel (+Z_local): dot(N,L)~0.39 -> subtly darker bevel.
+    # Right extruded step (+X_local): dot(N,L)<=0 -> pure 0.11 ambient -> deep #051514-#082422.
     sun_data = bpy.data.lights.new("SunKey", type="SUN")
-    sun_data.energy = 1.65
-    sun_data.angle = math.radians(1.5)
-    sun_data.color = (1.0, 0.99, 0.96)
+    sun_data.energy = 0.72
+    sun_data.angle = math.radians(1.0)
+    sun_data.color = (1.0, 1.0, 1.0)
     sun_obj = bpy.data.objects.new("SunKey", sun_data)
-    sun_dir = Vector((0.80, 0.35, -0.45)).normalized()
+    sun_dir = Vector((0.92, -0.18, -0.35)).normalized()
     sun_obj.rotation_euler = sun_dir.to_track_quat("-Z", "Y").to_euler()
     bpy.context.collection.objects.link(sun_obj)
-
-    fill_data = bpy.data.lights.new("SideFill", type="AREA")
-    fill_data.energy = 5.5
-    fill_data.size = 4.5
-    fill_data.color = (0.85, 0.92, 1.0)
-    fill_obj = bpy.data.objects.new("SideFill", fill_data)
-    fill_obj.location = (-2.4, -0.5, 1.6)
-    fill_dir = (Vector((0.63, 0.65, -0.32)) - fill_obj.location).normalized()
-    fill_obj.rotation_euler = fill_dir.to_track_quat("-Z", "Y").to_euler()
-    bpy.context.collection.objects.link(fill_obj)
 
 
 def setup_camera_and_render(
