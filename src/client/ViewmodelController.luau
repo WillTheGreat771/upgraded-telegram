@@ -62,6 +62,12 @@ local offCat = "Sword"
 local equipDropMain = 0
 local equipDropOff = 0
 
+-- Exact verified Minecraft handheld.json v2 constants for the watertight Diamond Short Sword
+-- Homothetic scale keeps vertices safely outside Roblox's 0.5-stud near clip plane while preserving identical perspective!
+local DIAMOND_V2_K = 2.15
+local DIAMOND_V2_MC_SCALE = 0.68 * DIAMOND_V2_K
+local DIAMOND_V2_SIZE = Vector3.new(14 / 16, 14 / 16, 1 / 16) * DIAMOND_V2_MC_SCALE
+
 local function clonePvPMesh(itemId: string?, tagName: string): (MeshPart?, string)
 	if not itemId or itemId == "" then return nil, "" end
 	local def = PvPConfig.ITEMS[itemId]
@@ -75,7 +81,11 @@ local function clonePvPMesh(itemId: string?, tagName: string): (MeshPart?, strin
 
 	local mp = template:Clone()
 	mp.Name = tagName
-	mp.Size = template.Size * 0.85
+	if itemId == "diamond_sword" then
+		mp.Size = DIAMOND_V2_SIZE
+	else
+		mp.Size = template.Size * 0.85
+	end
 	mp.Anchored = true
 	mp.CanCollide = false
 	mp.CanQuery = false
@@ -245,10 +255,24 @@ function ViewmodelController.syncCharacter(char: Model)
 	syncCosmeticTool(char)
 end
 
--- Exact Sword.webp right-hand Minecraft handheld framing (handle tucked bottom-right, blade rising up-and-right with 3/4 face angled toward player)
--- Verified local FBX axes in Roblox: (-X, +Y, 0) = blade tip, (+X, -Y, 0) = handle/pommel
-local function getMainItemCF(cat: string, drawA: number, block: boolean, eatBob: number): CFrame
-	if cat == "Sword" then
+-- Exact Sword.webp / Minecraft handheld.json right-hand framing
+-- Diamond Short Sword v2 matches the exact verified Blender 5.2 first-person pose (with FOV + aspect compensation).
+local function getMainItemCF(itemId: string, cat: string, drawA: number, block: boolean, eatBob: number, fovScale: number, aspectScale: number): CFrame
+	if itemId == "diamond_sword" then
+		local tileCF = CFrame.new(
+			0.630625 * DIAMOND_V2_K * aspectScale,
+			-0.320 * DIAMOND_V2_K,
+			(-0.649375 * DIAMOND_V2_K) / fovScale
+		)
+			* CFrame.Angles(0, math.rad(-90), 0)
+			* CFrame.Angles(0, 0, math.rad(25))
+		if block then
+			tileCF = tileCF * CFrame.new(-0.18, 0.16, -0.06) * CFrame.Angles(math.rad(-22), math.rad(38), math.rad(22))
+		end
+		return tileCF
+			* CFrame.new(-0.0625 * DIAMOND_V2_MC_SCALE, -0.0625 * DIAMOND_V2_MC_SCALE, 0)
+			* CFrame.Angles(0, math.rad(180), 0)
+	elseif cat == "Sword" then
 		if block then
 			return CFrame.new(0.56, -0.46, -1.16) * CFrame.Angles(math.rad(-24), math.rad(46), math.rad(28))
 		end
@@ -269,8 +293,18 @@ local function getMainItemCF(cat: string, drawA: number, block: boolean, eatBob:
 	end
 end
 
-local function getOffItemCF(cat: string, block: boolean): CFrame
-	if cat == "Sword" or cat == "Axe" or cat == "Tool" then
+local function getOffItemCF(itemId: string, cat: string, block: boolean, fovScale: number, aspectScale: number): CFrame
+	if itemId == "diamond_sword" then
+		local tileCF = CFrame.new(
+			-0.630625 * DIAMOND_V2_K * aspectScale,
+			-0.320 * DIAMOND_V2_K,
+			(-0.649375 * DIAMOND_V2_K) / fovScale
+		)
+			* CFrame.Angles(0, math.rad(90), 0)
+			* CFrame.Angles(0, 0, math.rad(-25))
+		return tileCF
+			* CFrame.new(0.0625 * DIAMOND_V2_MC_SCALE, -0.0625 * DIAMOND_V2_MC_SCALE, 0)
+	elseif cat == "Sword" or cat == "Axe" or cat == "Tool" then
 		-- Mirrored left-hand Minecraft handheld angle (only visible when player manually equips offhand via F / Inventory)
 		return CFrame.new(-1.06, -0.84, -1.22) * CFrame.Angles(0, math.rad(108), 0) * CFrame.Angles(0, 0, math.rad(-28))
 	elseif cat == "Shield" then
@@ -440,8 +474,11 @@ function ViewmodelController.bind(isCursorFreeFn: () -> boolean)
 			if vmCosmeticItem and vmCosmeticItem.Parent == vmModel then
 				vmCosmeticItem:PivotTo(CFrame.new(0, -10000, 0))
 			end
+			local vp = cam.ViewportSize
+			local aspectScale = math.clamp((vp.X / math.max(1, vp.Y)) / (1902 / 1079), 0.68, 1.0)
+			local fovScale = math.tan(math.rad(cam.FieldOfView * 0.5)) / math.tan(math.rad(35.0))
 			if mainMesh then
-				local mainLocal = getMainItemCF(mainCat, bowDraw, isBlocking, eatBob)
+				local mainLocal = getMainItemCF(mainItemId, mainCat, bowDraw, isBlocking, eatBob, fovScale, aspectScale)
 				mainMesh.CFrame = cam.CFrame
 					* commonMotion
 					* CFrame.new(0, dropMainY, 0)
@@ -451,8 +488,11 @@ function ViewmodelController.bind(isCursorFreeFn: () -> boolean)
 		end
 
 		if offMesh and offMesh.Parent == vmModel then
+			local vp = cam.ViewportSize
+			local aspectScale = math.clamp((vp.X / math.max(1, vp.Y)) / (1902 / 1079), 0.68, 1.0)
+			local fovScale = math.tan(math.rad(cam.FieldOfView * 0.5)) / math.tan(math.rad(35.0))
 			local offBlock = isBlocking and (offCat == "Shield" or mainCat ~= "Shield")
-			local offLocal = getOffItemCF(offCat, offBlock and offCat == "Shield")
+			local offLocal = getOffItemCF(offItemId, offCat, offBlock and offCat == "Shield", fovScale, aspectScale)
 			offMesh.CFrame = cam.CFrame
 				* commonMotion
 				* CFrame.new(-swayPos.X * 0.25, dropOffY, 0)

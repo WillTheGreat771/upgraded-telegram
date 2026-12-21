@@ -55,7 +55,7 @@ local AssetIds = {
 		SwordSwing = "rbxassetid://71163465164488",
 	},
 	PvPMeshes = {
-		diamond_sword = "rbxassetid://138314808362287",
+		diamond_sword = "rbxassetid://78352471989346",
 		netherite_sword = "rbxassetid://103752805267157",
 		iron_sword = "rbxassetid://101819897198358",
 		diamond_axe = "rbxassetid://114499876011261",
@@ -71,8 +71,9 @@ local AssetIds = {
 		shield = "rbxassetid://135969638082681",
 	},
 	PvPTextures = {
-		diamond_sword = "rbxassetid://119528575288681",
+		diamond_sword = "rbxassetid://127773389182067",
 		diamond_sword_icon = "rbxassetid://70501566836126",
+		matte_roughness = "rbxassetid://79722800956316",
 		netherite_sword = "rbxassetid://103521943356036",
 		iron_sword = "rbxassetid://119028749434560",
 		diamond_axe = "rbxassetid://105780008728637",
